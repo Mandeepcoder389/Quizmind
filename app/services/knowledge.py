@@ -1,12 +1,11 @@
 import json, math, re, time, os, shutil
 from collections import Counter
-import pymupdf
-import requests
 from flask import current_app
 
 TOKEN_RE = re.compile(r"[\w'-]+", re.UNICODE)
 
 def extract_pdf_pages(path):
+    import pymupdf
     pages=[]
     with pymupdf.open(path) as pdf:
         for index, page in enumerate(pdf):
@@ -36,6 +35,7 @@ def split_pages(pages, size=1200, overlap=180):
 
 def _post_with_backoff(url, *, headers=None, payload=None, timeout=90):
     """Call an AI endpoint carefully; retry transient rate limits, never quota failures."""
+    import requests
     last_error = None
     for attempt in range(3):
         try:

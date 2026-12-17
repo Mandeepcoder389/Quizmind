@@ -14,12 +14,26 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import cv2
-import numpy as np
 from flask import current_app
 
 from app.extensions import db
 from app.models import Attempt, ProctorEvent, ProctorSession, Quiz, QuizProctorPolicy
+
+cv2: Any = None
+np: Any = None
+
+
+def _ensure_vision_libs() -> None:
+    """Lazily import heavy OpenCV and NumPy libraries only when frame processing runs."""
+    global cv2, np
+    if cv2 is None:
+        import cv2 as _cv2
+
+        cv2 = _cv2
+    if np is None:
+        import numpy as _np
+
+        np = _np
 
 MAX_FRAME_BYTES = 2 * 1024 * 1024
 TARGET_ANALYSIS_WIDTH = 480
@@ -171,6 +185,7 @@ class _DetectorRegistry:
 
     @staticmethod
     def _find_cascade(filename: str) -> str | None:
+        _ensure_vision_libs()
         candidates: list[Path] = []
         haar_dir = getattr(getattr(cv2, "data", None), "haarcascades", None)
         if haar_dir:
@@ -189,6 +204,7 @@ class _DetectorRegistry:
         return str(model_path) if model_path.is_file() else None
 
     def ensure_loaded(self) -> None:
+        _ensure_vision_libs()
         if self._loaded:
             return
         with self._lock:
@@ -381,6 +397,7 @@ def clear_attempt_tracker(attempt_id: int) -> None:
 
 def decode_base64_frame(frame_data: str) -> np.ndarray:
     """Decode a base64 image string (or data URL) into an OpenCV BGR image."""
+    _ensure_vision_libs()
     if not frame_data or not isinstance(frame_data, str):
         raise ValueError("Missing camera frame payload.")
     payload = frame_data.strip()
@@ -402,6 +419,7 @@ def decode_base64_frame(frame_data: str) -> np.ndarray:
 
 
 def _resize_for_analysis(image: np.ndarray) -> np.ndarray:
+    _ensure_vision_libs()
     height, width = image.shape[:2]
     if width <= TARGET_ANALYSIS_WIDTH or width == 0:
         return image
@@ -459,6 +477,7 @@ def _estimate_pose_from_landmarks(face: dict[str, Any]) -> tuple[float, float]:
 
 def _enhance_bgr_for_detection(frame: np.ndarray) -> np.ndarray:
     """Apply subtle CLAHE luminance normalization in LAB space for low-light robustness."""
+    _ensure_vision_libs()
     lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB)
     l_chan, a_chan, b_chan = cv2.split(lab)
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
@@ -472,6 +491,7 @@ def _detect_mobile_device(
     face_boxes: list[tuple[int, int, int, int]],
 ) -> tuple[tuple[int, int, int, int], float] | None:
     """Detect a handheld mobile phone or glowing external screen inside the camera view."""
+    _ensure_vision_libs()
     height, width = gray.shape[:2]
     frame_area = float(height * width)
     if frame_area <= 0:
@@ -579,6 +599,7 @@ def analyze_bgr_frame(
     baseline_cy: float | None = None,
 ) -> FrameAnalysis:
     """Analyze a single BGR webcam frame using OpenCV YuNet/Haar detectors and image telemetry."""
+    _ensure_vision_libs()
     _DETECTORS.ensure_loaded()
     height, width = frame.shape[:2]
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -941,6 +962,7 @@ def render_evidence_snapshot(
     attempt_id: int,
 ) -> str | None:
     """Annotate an evidence frame with OpenCV overlays and persist as JPEG."""
+    _ensure_vision_libs()
     folder = Path(current_app.config["PROCTOR_EVIDENCE_FOLDER"]) / f"attempt_{attempt_id}"
     folder.mkdir(parents=True, exist_ok=True)
     filename = f"{uuid.uuid4().hex}.jpg"

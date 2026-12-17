@@ -5,12 +5,32 @@ from config import Config
 from app.extensions import db, migrate, login_manager, csrf
 
 def create_app(config_class=Config):
-    app = Flask(__name__, instance_relative_config=True)
+    import os
+
+    app = Flask(
+        __name__,
+        instance_relative_config=True,
+        static_folder="../public/static",
+        static_url_path="/static",
+    )
     app.config.from_object(config_class)
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
-    app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", REMEMBER_COOKIE_HTTPONLY=True, WTF_CSRF_TIME_LIMIT=3600)
+    app.config.update(
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        REMEMBER_COOKIE_HTTPONLY=True,
+        WTF_CSRF_TIME_LIMIT=3600,
+        SEND_FILE_MAX_AGE_DEFAULT=604800,
+    )
+    db_uri = str(app.config.get("SQLALCHEMY_DATABASE_URI") or "")
+    if db_uri.startswith("postgresql"):
+        engine_opts = dict(app.config.get("SQLALCHEMY_ENGINE_OPTIONS") or {})
+        connect_args = dict(engine_opts.get("connect_args") or {})
+        connect_args.setdefault("connect_timeout", 5)
+        engine_opts["connect_args"] = connect_args
+        app.config["SQLALCHEMY_ENGINE_OPTIONS"] = engine_opts
+
     db.init_app(app); migrate.init_app(app, db); login_manager.init_app(app); csrf.init_app(app)
-    import os
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
     os.makedirs(app.config["PROCTOR_EVIDENCE_FOLDER"], exist_ok=True)
     from app.models import (
@@ -36,21 +56,27 @@ def create_app(config_class=Config):
     app.register_blueprint(main_bp); app.register_blueprint(auth_bp, url_prefix="/auth"); app.register_blueprint(dashboard_bp, url_prefix="/dashboard"); app.register_blueprint(quiz_bp); app.register_blueprint(study_bp)
     from app.cli import register_cli
     register_cli(app)
-    with app.app_context():
-        try:
-            from sqlalchemy import inspect
-            from app.models.user import ensure_user_profile_columns
-            from app.models.quiz import ensure_attempt_review_columns
-            from app.services.proctoring import ensure_proctor_tables
-            from app.services.email_otp import ensure_otp_table
-            if not app.config.get("TESTING") and not inspect(db.engine).has_table("users"):
-                db.create_all()
-            ensure_user_profile_columns()
-            ensure_attempt_review_columns()
-            ensure_proctor_tables()
-            ensure_otp_table()
-        except Exception:
-            pass
+    should_bootstrap_schema = (
+        app.config.get("TESTING")
+        or not (os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
+        or os.getenv("QUIZMIND_AUTO_MIGRATE") == "1"
+    )
+    if should_bootstrap_schema:
+        with app.app_context():
+            try:
+                from sqlalchemy import inspect
+                from app.models.user import ensure_user_profile_columns
+                from app.models.quiz import ensure_attempt_review_columns
+                from app.services.proctoring import ensure_proctor_tables
+                from app.services.email_otp import ensure_otp_table
+                if not app.config.get("TESTING") and not inspect(db.engine).has_table("users"):
+                    db.create_all()
+                ensure_user_profile_columns()
+                ensure_attempt_review_columns()
+                ensure_proctor_tables()
+                ensure_otp_table()
+            except Exception:
+                pass
     @app.before_request
     def enforce_profile_setup():
         if not current_user.is_authenticated or not current_user.needs_profile_setup:
@@ -116,6 +142,8 @@ def create_app(config_class=Config):
         response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(), geolocation=()")
+        if request.path.startswith("/static/") and response.status_code == 200:
+            response.headers["Cache-Control"] = "public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400"
         return response
 
     @app.get("/robots.txt")

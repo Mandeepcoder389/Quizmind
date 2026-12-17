@@ -358,14 +358,9 @@
   outline-offset: 2px;
 }
 
-.google-oauth-btn svg,
-.google-oauth-btn i {
+.google-oauth-btn svg {
   width: 18px;
   height: 18px;
-  font-size: 16px;
-  line-height: 18px;
-  text-align: center;
-  color: #1e293b;
   flex-shrink: 0;
 }
 

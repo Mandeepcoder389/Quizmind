@@ -6,8 +6,6 @@ from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 from app.extensions import db
 from app.models import StudyDocument, StudyChunk, Quiz, Question
-from app.services.knowledge import extract_pdf_pages, split_pages, build_embeddings, retrieve, call_llm, parse_json_response, local_document_answer
-from app.services.workflows import generate_questions
 
 study_bp=Blueprint("study",__name__)
 ALLOWED={"pdf"}
@@ -50,6 +48,7 @@ def upload_document():
     path=folder/stored
     file.save(path)
     try:
+        from app.services.knowledge import extract_pdf_pages, split_pages
         total,pages=extract_pdf_pages(path)
         chunks_data=split_pages(pages,current_app.config["DOCUMENT_CHUNK_SIZE"],current_app.config["DOCUMENT_CHUNK_OVERLAP"])
         if not chunks_data: raise ValueError("No readable text was found in this PDF.")
@@ -67,6 +66,7 @@ def upload_document():
 @study_bp.post("/documents/<int:document_id>/index")
 @role_required("student","teacher","admin")
 def index_document(document_id):
+    from app.services.knowledge import build_embeddings
     doc=accessible_document(document_id)
     try:
         count=build_embeddings(doc.chunks)
@@ -110,6 +110,7 @@ def assistant():
         elif not doc:
             flash("Choose a study document first.","error")
         else:
+            from app.services.knowledge import call_llm, local_document_answer, retrieve
             found=retrieve(doc,question,limit=6)
             if not found:
                 answer="I could not find a relevant passage in this document. Try using the wording from the chapter or choose a more specific question."
@@ -144,6 +145,8 @@ def question_builder():
         if not doc or not subject or not 3<=count<=30 or not topic:
             flash("Choose a document, enter a subject and topic, and select 3–30 questions.","error")
             return render_template("study/question_builder.html",documents=docs)
+        from app.services.knowledge import retrieve
+        from app.services.workflows import generate_questions
         found=retrieve(doc,topic,limit=10)
         if not found:
             flash("No relevant passages were found. Rephrase the topic or check the document text.","error")
