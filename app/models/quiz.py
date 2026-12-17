@@ -133,11 +133,12 @@ def ensure_attempt_review_columns() -> None:
     if 'attempts' not in inspector.get_table_names():
         return
     existing = {col['name'] for col in inspector.get_columns('attempts')}
+    ts_type = 'TIMESTAMP WITH TIME ZONE' if db.engine.dialect.name == 'postgresql' else 'DATETIME'
     alter_specs = (
         ('review_status', "VARCHAR(30) NOT NULL DEFAULT 'pending'"),
         ('teacher_feedback', 'TEXT'),
         ('reviewed_by', 'INTEGER'),
-        ('reviewed_at', 'DATETIME'),
+        ('reviewed_at', ts_type),
     )
     missing = [(name, col_type) for name, col_type in alter_specs if name not in existing]
     if not missing:

@@ -69,7 +69,7 @@ def ensure_user_profile_columns() -> None:
         ("academic_id", "VARCHAR(60)"),
         ("bio", "VARCHAR(400)"),
         ("avatar_filename", "VARCHAR(255)"),
-        ("profile_setup_required", "BOOLEAN NOT NULL DEFAULT 0"),
+        ("profile_setup_required", "BOOLEAN NOT NULL DEFAULT FALSE"),
     )
     missing = [(name, col_type) for name, col_type in alter_specs if name not in existing]
     if not missing:

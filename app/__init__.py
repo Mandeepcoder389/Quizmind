@@ -50,7 +50,7 @@ def create_app(config_class=Config):
             ensure_proctor_tables()
             ensure_otp_table()
         except Exception:
-            pass
+            app.logger.exception("Startup database schema check failed")
     @app.before_request
     def enforce_profile_setup():
         if not current_user.is_authenticated or not current_user.needs_profile_setup:
