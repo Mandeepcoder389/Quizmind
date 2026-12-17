@@ -1,0 +1,66 @@
+{% extends 'admin_base.html' %}
+{% block title %}Account management · QuizMind{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('dashboard.admin') }}">Administration</a> / Accounts{% endblock %}
+{% block content %}
+<section class="page-shell">
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">ADMINISTRATION</div>
+      <h1>Account management</h1>
+      <p>Edit account details and access. Deactivation preserves learning history and documents.</p>
+    </div>
+    <a class="btn btn-outline" href="{{ url_for('dashboard.admin') }}">← Overview</a>
+  </div>
+
+  <form method="get" class="admin-filter-bar">
+    <label class="assessment-search" for="userSearch"><span aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span><input id="userSearch" type="search" name="q" value="{{ search }}" maxlength="100" placeholder="Search name or email"></label>
+    <label class="assessment-filter-select" for="userRole"><span>Role</span>
+      <select id="userRole" name="role">
+        <option value="">All roles</option>
+        {% for role in ['student', 'teacher', 'admin'] %}<option value="{{ role }}" {% if role_filter == role %}selected{% endif %}>{{ role|title }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="assessment-filter-select" for="userStatus"><span>Access</span>
+      <select id="userStatus" name="status">
+        <option value="">All accounts</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Deactivated</option>
+      </select>
+    </label>
+    <button class="btn" type="submit">Apply filters</button>
+    {% if search or role_filter or status_filter %}<a class="assessment-clear-link" href="{{ url_for('dashboard.admin_users') }}">Clear</a>{% endif %}
+  </form>
+
+  <div class="admin-list-heading">
+    <div><strong>{{ users|length }} account{{ '' if users|length == 1 else 's' }}</strong><span>Accounts are never permanently deleted from this screen.</span></div>
+    <a class="btn btn-small" href="{{ url_for('dashboard.admin_user_create') }}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Create account</a>
+  </div>
+  {% if users %}
+  <div class="admin-account-list">
+    {% for user in users %}
+    <article class="admin-account-row">
+      <div class="admin-account-avatar">{% if user.avatar_filename %}<img class="avatar-img" src="{{ url_for('dashboard.avatar_file', filename=user.avatar_filename) }}" alt="{{ user.full_name }}">{% else %}{{ user.full_name[:1]|upper }}{% endif %}</div>
+      <div class="admin-account-main">
+        <div class="admin-account-name"><strong>{{ user.full_name }}</strong><span class="status-pill {{ 'published' if user.is_active else 'draft' }}">{{ 'Active' if user.is_active else 'Deactivated' }}</span></div>
+        <span>{{ user.email }}{% if user.phone %} · {{ user.phone }}{% endif %}</span>
+        <small>{{ user.role|title }} account{% if user.academic_id %} · ID: {{ user.academic_id }}{% endif %}{% if user.institution %} · {{ user.institution }}{% endif %}{% if user.department %} ({{ user.department }}){% endif %} · Joined {{ user.created_at.strftime('%d %b %Y') }}</small>
+      </div>
+      <div class="admin-account-actions">
+        <a class="btn btn-small btn-outline" href="{{ url_for('dashboard.admin_user_edit', user_id=user.id) }}">Edit details</a>
+        {% if user.id == current_user.id %}
+        <span class="muted">Current account</span>
+        {% else %}
+        <form method="post" action="{{ url_for('dashboard.admin_user_toggle_status', user_id=user.id) }}" onsubmit="return confirm('{{ 'Reactivate' if not user.is_active else 'Deactivate' }} this account? Existing learning history will be preserved.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-small {{ 'btn-danger' if user.is_active else 'btn-outline' }}" type="submit">{{ 'Deactivate' if user.is_active else 'Reactivate' }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div><h2>No accounts match</h2><p>Change your search or filters to see other accounts.</p><a class="btn btn-outline" href="{{ url_for('dashboard.admin_users') }}">Show all accounts</a></div>
+  {% endif %}
+</section>
+{% endblock %}

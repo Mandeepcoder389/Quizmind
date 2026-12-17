@@ -1,0 +1,71 @@
+{% extends 'admin_base.html' %}
+{% block title %}Create account · QuizMind{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('dashboard.admin') }}">Administration</a> / <a href="{{ url_for('dashboard.admin_users') }}">Accounts</a> / Create{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+{% block content %}
+<section class="page-shell narrow">
+  <a class="back-link" href="{{ url_for('dashboard.admin_users') }}">← Back to accounts</a>
+  <div class="page-heading compact">
+    <div><div class="eyebrow">ACCOUNT MANAGEMENT</div><h1>Create an account</h1><p>Add a student or teacher to the learning workspace.</p></div>
+  </div>
+  <form method="post" class="form-panel" data-pw-guard novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-section">
+      <h2>Account details</h2>
+      <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" required minlength="2" maxlength="120" value="{{ form_values.full_name }}" autocomplete="name"></div>
+      <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" required maxlength="255" value="{{ form_values.email }}" autocomplete="email"></div>
+      <div class="field">
+        <label for="role">Account type</label>
+        <select id="role" name="role" required>
+          <option value="student" {% if form_values.role == 'student' %}selected{% endif %}>Student</option>
+          <option value="teacher" {% if form_values.role == 'teacher' %}selected{% endif %}>Teacher</option>
+          <option value="admin" {% if form_values.role == 'admin' %}selected{% endif %}>Administrator</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-section">
+      <h2>Initial password</h2>
+      <p class="muted">Must be at least 8 characters and include a capital letter, number, and special character.</p>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw-input-wrap">
+          <input id="password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" data-pw-input>
+          <button type="button" class="pw-toggle-btn" data-pw-toggle="password" aria-label="Show password" aria-pressed="false"></button>
+        </div>
+        <div class="pw-strength-box" aria-live="polite">
+          <div class="pw-strength-head">
+            <span>Password requirements</span>
+            <span class="pw-strength-label" data-pw-strength-label></span>
+          </div>
+          <div class="pw-strength-track" aria-hidden="true">
+            <div class="pw-strength-fill" data-pw-strength-fill></div>
+          </div>
+          <ul class="pw-rules-grid">
+            <li class="pw-rule-item" data-pw-rule="len"><span class="pw-rule-dot" aria-hidden="true">•</span><span>At least 8 characters</span></li>
+            <li class="pw-rule-item" data-pw-rule="upper"><span class="pw-rule-dot" aria-hidden="true">•</span><span>One capital letter (A–Z)</span></li>
+            <li class="pw-rule-item" data-pw-rule="num"><span class="pw-rule-dot" aria-hidden="true">•</span><span>One number (0–9)</span></li>
+            <li class="pw-rule-item" data-pw-rule="special"><span class="pw-rule-dot" aria-hidden="true">•</span><span>One special character (!@#$%)</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="confirm_password">Confirm password</label>
+        <div class="pw-input-wrap">
+          <input id="confirm_password" name="confirm_password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" data-pw-confirm>
+          <button type="button" class="pw-toggle-btn" data-pw-toggle="confirm_password" aria-label="Show password" aria-pressed="false"></button>
+        </div>
+        <div class="pw-match-note" data-pw-match aria-live="polite"></div>
+      </div>
+      <div class="pw-error-banner" data-pw-error hidden role="alert"></div>
+      <div class="form-notice" role="note">QuizMind will not email or display this password after the account is created. Student and teacher accounts can view their dashboard, and must complete profile setup before taking quizzes, uploading documents, or creating assessments.</div>
+    </div>
+    <div class="form-actions"><a class="btn btn-outline" href="{{ url_for('dashboard.admin_users') }}">Cancel</a><button class="btn" type="submit" data-pw-submit>Create account</button></div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts_extra %}
+<script src="{{ url_for('static', filename='js/password_guard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Study assistant · QuizMind{% endblock %}
+{% block breadcrumb %}Study assistant{% endblock %}
+{% block content %}
+<section class="page-shell study-shell assistant-page">
+  <div class="page-heading assistant-page-heading">
+    <div><div class="eyebrow">COURSE Q&amp;A</div><h1>Study assistant</h1><p>Ask questions and read answers grounded in your selected course PDF.</p></div>
+    <a class="btn btn-outline" href="{{ url_for('study.documents') }}">Manage library</a>
+  </div>
+  {% if ai_error %}
+  <div class="ai-diagnostic" role="status"><div class="diagnostic-icon"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></div><div><strong>Live explanation service is unavailable</strong><p>{{ ai_error }}</p><small>Your document search is still working. The answer below uses matching passages from your PDF.</small></div></div>
+  {% endif %}
+  <div class="assistant-layout">
+    <div class="assistant-main">
+      <div class="assistant-head"><div class="assistant-avatar"><i class="fa-solid fa-book-open-reader" aria-hidden="true"></i></div><div><h2>Ask your course material</h2><p>Answers are based on retrieved passages and include page references.</p></div><span class="online-indicator">PDF grounded</span></div>
+      <form method="post" class="question-form" id="assistantForm" {% if current_user.needs_profile_setup %}novalidate{% endif %}>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="document_id">Study document</label>
+        <select id="document_id" name="document_id" required><option value="">Select a document</option>{% for doc in documents %}<option value="{{ doc.id }}" {% if selected_id==doc.id %}selected{% endif %}>{{ doc.title }} · {{ doc.page_count }} pages</option>{% endfor %}</select>
+        <label for="question">Your question</label>
+        <textarea id="question" name="question" rows="4" maxlength="1200" placeholder="For example: Explain the difference between precision and recall with an example." required>{{ question }}</textarea>
+        <div class="form-bottom"><span>Tip: mention a topic or chapter for better passage matches.</span><button class="btn" type="submit" id="assistantSubmit">Get answer <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
+      </form>
+      {% if answer %}
+      <article class="answer-card">
+        <div class="answer-title"><span class="answer-check">{% if answer_mode=='live' %}<i class="fa-solid fa-check" aria-hidden="true"></i>{% else %}<i class="fa-solid fa-book" aria-hidden="true"></i>{% endif %}</span><div><strong>Study response</strong><small>{% if answer_mode=='live' %}Document-grounded explanation{% else %}Local document passage match{% endif %}</small></div></div>
+        <div class="answer-body">{{ answer|e }}</div>
+        {% if sources %}<div class="source-list"><strong>Retrieved reference passages</strong>{% for source in sources %}<div class="source-item"><span>Page {{ source.page }}</span><p>{{ source.preview }}</p></div>{% endfor %}</div>{% endif %}
+      </article>
+      {% endif %}
+      {% if not documents %}<div class="empty-state"><h3>Your study library is empty</h3><p>Upload a text-based PDF first, then return here to ask questions.</p><a class="btn" href="{{ url_for('study.documents') }}">Open study library</a></div>{% endif %}
+    </div>
+    <aside class="assistant-side">
+      <div class="side-card"><div class="side-label">QUESTION IDEAS</div><h3>Try asking</h3><ul><li>Summarise this chapter in simple language.</li><li>Compare two concepts from the material.</li><li>Explain a process step by step.</li><li>Create a short revision checklist.</li></ul></div>
+      <div class="side-card muted-card"><div class="side-label">SOURCE FIRST</div><h3>Answers stay grounded</h3><p>The assistant retrieves relevant passages from your selected PDF. If the source does not support an answer, it should say so rather than inventing syllabus facts.</p></div>
+      <div class="side-card muted-card"><div class="side-label">AI CONNECTION</div><h3>When live AI is offline</h3><p>Local text retrieval remains available. For live explanations, check your selected provider, model name, API key, account quota or local Ollama service.</p></div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

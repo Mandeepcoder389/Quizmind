@@ -1,0 +1,209 @@
+{% extends 'admin_base.html' if current_user.role == 'admin' else 'base.html' %}
+{% block title %}Proctoring Audit · {{ attempt.student.full_name }} · QuizMind{% endblock %}
+{% block breadcrumb %}Proctoring Audit{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css') }}">
+{% endblock %}
+{% block content %}
+{% set total_q = attempt.total_questions or 1 %}
+{% set pct = (attempt.score / total_q * 100)|round|int %}
+<section class="page-shell qm-result-shell">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+    <a class="back-link" style="margin-bottom:0;" href="{{ url_for('quiz.reports', quiz_id=quiz.id) }}">← Back to assessment report</a>
+    <a class="btn btn-outline btn-small" href="{{ url_for('quiz.attempt_review', attempt_id=attempt.id) }}">Review student answers →</a>
+  </div>
+
+  <div class="qm-record-card">
+    <div class="qm-record-header">
+      <div>
+        <div class="qm-record-kicker">
+          <span>CAMERASECURE INTEGRITY AUDIT</span>
+          <span>·</span>
+          <span>Attempt #{{ attempt.id }}</span>
+          <span>·</span>
+          <span>{{ quiz.subject }}</span>
+        </div>
+        <h1>{{ attempt.student.full_name }}</h1>
+        <p class="qm-record-sub">{{ attempt.student.email }} · <strong>{{ quiz.title }}</strong></p>
+        <div class="qm-record-badges">
+          <span class="cs-pill {{ summary.risk_level }}">{{ summary.risk_label }}</span>
+          {% if summary.auto_submitted %}
+          <span class="cs-pill high">Auto-Submitted (Warning Limit Reached)</span>
+          {% endif %}
+          <span class="cs-pill unmonitored">Score {{ attempt.score }}/{{ attempt.total_questions }} ({{ pct }}%)</span>
+        </div>
+      </div>
+
+      <div class="qm-score-summary-box">
+        <div class="qm-score-top">
+          <strong>{{ summary.trust_score }}%</strong>
+          <span>Trust Index</span>
+        </div>
+        <div class="qm-score-bar">
+          <div class="qm-score-bar-fill {{ 'is-mid' if 65 <= summary.trust_score < 85 else ('is-low' if summary.trust_score < 65 else '') }}" style="width: {{ summary.trust_score }}%;"></div>
+        </div>
+        <div class="qm-score-caption">
+          {{ summary.total_violations }} integrity warning{{ '' if summary.total_violations == 1 else 's' }} · {{ summary.face_presence_pct }}% face presence
+        </div>
+      </div>
+    </div>
+
+    <div class="qm-meta-grid">
+      <div class="qm-meta-cell">
+        <span>Submission Mode</span>
+        <strong>{{ summary.submission_mode }}</strong>
+      </div>
+      <div class="qm-meta-cell">
+        <span>Time Taken</span>
+        <strong>{{ summary.duration_text }} <span class="muted" style="font-weight:500;">/ {{ quiz.duration_minutes }}m limit</span></strong>
+      </div>
+      <div class="qm-meta-cell">
+        <span>Submitted At</span>
+        <strong>{{ attempt.submitted_at.strftime('%d %b %Y, %I:%M %p') if attempt.submitted_at else '—' }}</strong>
+      </div>
+      <div class="qm-meta-cell">
+        <span>Webcam Samples</span>
+        <strong>{{ summary.frames_analyzed }} frames analyzed</strong>
+      </div>
+      <div class="qm-meta-cell">
+        <span>Camera Status</span>
+        <strong>{{ 'Verified & Active' if summary.camera_ready else 'Unavailable / Denied' }}</strong>
+      </div>
+      <div class="qm-meta-cell">
+        <span>Evidence Snapshots</span>
+        <strong>{{ summary.events|selectattr('snapshot_filename')|list|length }} captured</strong>
+      </div>
+    </div>
+  </div>
+
+  {% if summary.has_session %}
+  <div class="cs-metric-grid">
+    <div class="cs-metric-card">
+      <span>Head Turns / Tilts</span>
+      <strong>{{ summary.counts.looking_away }}</strong>
+      <small>Left, right, or looking down</small>
+    </div>
+    <div class="cs-metric-card">
+      <span>Missing Face</span>
+      <strong>{{ summary.counts.no_face }}</strong>
+      <small>Candidate left camera view</small>
+    </div>
+    <div class="cs-metric-card">
+      <span>Multiple People</span>
+      <strong>{{ summary.counts.multiple_faces }}</strong>
+      <small>Extra person in frame</small>
+    </div>
+    <div class="cs-metric-card">
+      <span>Tab / Focus Shifts</span>
+      <strong>{{ summary.counts.tab_switch }}</strong>
+      <small>Left assessment window</small>
+    </div>
+    <div class="cs-metric-card">
+      <span>Fullscreen Exits</span>
+      <strong>{{ summary.counts.fullscreen_exit }}</strong>
+      <small>Exited secure view</small>
+    </div>
+    <div class="cs-metric-card">
+      <span>Obstructed / Static</span>
+      <strong>{{ summary.counts.spoof_or_obstructed }}</strong>
+      <small>Dark lens or frozen feed</small>
+    </div>
+    <div class="cs-metric-card">
+      <span>Mobile Device Alerts</span>
+      <strong style="color:{{ '#b53d37' if summary.counts.mobile_phone else '#162033' }};">{{ summary.counts.mobile_phone or 0 }}</strong>
+      <small>Phone or external screen</small>
+    </div>
+    <div class="cs-metric-card">
+      <span>Total Warnings</span>
+      <strong>{{ summary.total_violations }}</strong>
+      <small>Confirmed integrity alerts</small>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <div>
+      <h2>Chronological Audit Log</h2>
+      <p>Recorded webcam detections, browser focus events, telemetry metrics, and captured evidence frames.</p>
+    </div>
+  </div>
+
+  {% if summary.events %}
+  <div class="cs-timeline">
+    {% for ev in summary.events %}
+    <article class="cs-event-card {% if not ev.snapshot_filename %}no-snap{% endif %}">
+      <div>
+        <div class="cs-event-meta">
+          <span class="cs-pill {{ ev.severity if ev.severity != 'info' else 'ready' }}">{{ ev.severity }}</span>
+          <small style="color: #6b788e; font-size: 11.5px;">
+            {{ ev.created_at.strftime('%d %b %Y, %I:%M:%S %p UTC') if ev.created_at else '—' }} · Confidence {{ ev.confidence }}%
+          </small>
+        </div>
+        <h3>{{ ev.label }}</h3>
+        <p>{{ ev.details }}</p>
+        {% if ev.metrics %}
+        <div class="cs-event-metrics">
+          {% if ev.metrics.face_count is defined %}<span>Faces: {{ ev.metrics.face_count }}</span>{% endif %}
+          {% if ev.metrics.mean_luma is defined %}<span>Luma: {{ ev.metrics.mean_luma }}</span>{% endif %}
+          {% if ev.metrics.motion_score is defined %}<span>Motion: {{ ev.metrics.motion_score }}</span>{% endif %}
+          {% if ev.metrics.yaw_ratio is defined %}<span>Yaw: {{ ev.metrics.yaw_ratio }}</span>{% endif %}
+          {% if ev.metrics.pitch_ratio is defined %}<span>Pitch: {{ ev.metrics.pitch_ratio }}</span>{% endif %}
+          {% if ev.metrics.direction %}<span>Direction: {{ ev.metrics.direction }}</span>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% if ev.snapshot_filename %}
+      <img
+        class="cs-snap-thumb"
+        src="{{ url_for('quiz.proctor_evidence', attempt_id=attempt.id, event_id=ev.id) }}"
+        alt="Evidence snapshot for {{ ev.label }}"
+        data-zoom-src="{{ url_for('quiz.proctor_evidence', attempt_id=attempt.id, event_id=ev.id) }}"
+      >
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state compact-empty">
+    <h2>No incidents recorded</h2>
+    <p>No integrity warnings or camera anomalies were logged during this attempt.</p>
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="empty-state compact-empty">
+    <h2>Proctoring was not enabled</h2>
+    <p>This attempt was submitted without an active CameraSecure session.</p>
+  </div>
+  {% endif %}
+</section>
+
+<div class="cs-modal-backdrop" id="cs-lightbox" role="dialog" aria-modal="true" aria-label="Evidence preview">
+  <div class="cs-modal" style="width: min(680px, 100%); padding: 16px;">
+    <img id="cs-lightbox-img" src="" alt="Enlarged webcam evidence snapshot" style="width: 100%; border-radius: 10px; display: block;">
+    <div class="cs-modal-actions" style="margin-top: 12px;">
+      <button type="button" class="btn btn-outline btn-small" id="cs-lightbox-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const box = document.getElementById('cs-lightbox');
+  const img = document.getElementById('cs-lightbox-img');
+  const closeBtn = document.getElementById('cs-lightbox-close');
+  document.querySelectorAll('[data-zoom-src]').forEach((el) => {
+    el.addEventListener('click', () => {
+      if (img && box) {
+        img.src = el.getAttribute('data-zoom-src');
+        box.classList.add('open');
+      }
+    });
+  });
+  if (closeBtn && box) {
+    closeBtn.addEventListener('click', () => box.classList.remove('open'));
+    box.addEventListener('click', (e) => {
+      if (e.target === box) box.classList.remove('open');
+    });
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>{% block title %}Administration · QuizMind{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Administration navigation">
+      <a class="admin-brand" href="{{ url_for('dashboard.admin') }}">
+        <span class="admin-brand-mark"><img src="{{ url_for('static', filename='img/quizmind-mark.png') }}" alt="Quizmind emblem"></span>
+        <span class="admin-wordmark-col"><img class="qm-wordmark-img is-admin" src="{{ url_for('static', filename='img/quizmind-wordmark.png') }}" alt="Quizmind"><small>ADMINISTRATION</small></span>
+      </a>
+      <div class="admin-side-caption">WORKSPACE</div>
+      <nav class="admin-nav">
+        <a class="{{ 'active' if request.endpoint == 'dashboard.admin' else '' }}" href="{{ url_for('dashboard.admin') }}"><span><i class="fa-solid fa-chart-pie" aria-hidden="true"></i></span> Overview</a>
+        <a class="{{ 'active' if request.endpoint in ('dashboard.admin_users', 'dashboard.admin_user_create', 'dashboard.admin_user_edit', 'dashboard.admin_user_toggle_status') else '' }}" href="{{ url_for('dashboard.admin_users') }}"><span><i class="fa-solid fa-users" aria-hidden="true"></i></span> Accounts</a>
+        <a class="{{ 'active' if request.endpoint in ('quiz.manage', 'quiz.edit', 'quiz.detail', 'quiz.reports', 'quiz.proctor_report', 'quiz.attempt_review', 'quiz.publish', 'quiz.delete') else '' }}" href="{{ url_for('quiz.manage') }}"><span><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span> Assessments</a>
+        <a class="{{ 'active' if request.endpoint == 'quiz.create' else '' }}" href="{{ url_for('quiz.create') }}"><span><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i></span> New assessment</a>
+      </nav>
+      <div class="admin-sidebar-bottom">
+        <div class="admin-signed-in">
+          <span class="admin-user-initial">{{ current_user.full_name[:1]|upper }}</span>
+          <span><strong>{{ current_user.full_name }}</strong><small>Administrator</small></span>
+        </div>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="admin-signout"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Sign out</button>
+        </form>
+      </div>
+    </aside>
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="admin-topbar-label"><span>QUIZMIND</span><strong>{% block breadcrumb %}Overview{% endblock %}</strong></div>
+        <div class="admin-topbar-actions">
+          <div class="admin-topbar-user"><span>Signed in as</span><strong>{{ current_user.full_name }}</strong></div>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="admin-topbar-signout">
+              <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+              <span>Sign out</span>
+            </button>
+          </form>
+        </div>
+      </header>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="flash-wrap">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      <main class="admin-content">{% block content %}{% endblock %}</main>
+      <footer class="admin-footer"><span>QuizMind Administration</span><span>People and learning content</span></footer>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/workspace.js') }}"></script>
+  {% block scripts_extra %}{% endblock %}
+</body>
+</html>

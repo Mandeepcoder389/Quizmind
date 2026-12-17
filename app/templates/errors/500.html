@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block title %}Server error | QuizMind AI{% endblock %}{% block content %}<section class="error shell"><strong>500</strong><h1>Something went wrong</h1><p>Check the application logs and try again.</p><a class="button primary" href="{{ url_for('main.index') }}">Back home</a></section>{% endblock %}

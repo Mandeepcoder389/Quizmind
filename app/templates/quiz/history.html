@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Results &amp; Feedback · QuizMind{% endblock %}
+{% block breadcrumb %}Results &amp; feedback{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css') }}">
+{% endblock %}
+{% block content %}
+<section class="page-shell">
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">MY LEARNING RECORD</div>
+      <h1>Results &amp; teacher feedback</h1>
+      <p>Track all submitted assessments alongside instructor reviews and personalized feedback.</p>
+    </div>
+    <a class="btn btn-outline" href="{{ url_for('quiz.catalog') }}">Browse assessments</a>
+  </div>
+
+  {% if total_count %}
+  <div class="stats-grid report-stats" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0;">
+    <div class="stat-card"><span>Completed attempts</span><strong>{{ total_count }}</strong><small>Submitted assessments</small></div>
+    <div class="stat-card"><span>Teacher reviews</span><strong>{{ reviewed_count }}</strong><small>Attempts with feedback or review</small></div>
+    <div class="stat-card"><span>Average score</span><strong>{{ avg_pct }}%</strong><small>Across all completed quizzes</small></div>
+  </div>
+
+  <div class="assessment-status-tabs" style="margin-bottom: 18px;">
+    <a class="{{ 'active' if filter_mode != 'feedback' else '' }}" href="{{ url_for('quiz.history') }}">All results <span>{{ total_count }}</span></a>
+    <a class="{{ 'active' if filter_mode == 'feedback' else '' }}" href="{{ url_for('quiz.history', filter='feedback') }}">Teacher feedback <span>{{ reviewed_count }}</span></a>
+  </div>
+  {% endif %}
+
+  {% if attempts %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Assessment</th>
+          <th>Subject</th>
+          <th>Score</th>
+          <th>Instructor review &amp; feedback</th>
+          <th>Completed</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in attempts %}
+        {% set has_feedback = (a.teacher_feedback and a.teacher_feedback|trim) or (a.review_status and a.review_status != 'pending') %}
+        <tr>
+          <td><strong>{{ a.quiz.title }}</strong></td>
+          <td>{{ a.quiz.subject }}</td>
+          <td><strong>{{ a.score }}/{{ a.total_questions }}</strong><span class="muted"> · {{ (a.score/(a.total_questions or 1)*100)|round|int }}%</span></td>
+          <td style="max-width: 380px; white-space: normal;">
+            {% if a.review_status == 'approved' %}
+            <span class="qm-rev-pill is-approved">Approved</span>
+            {% elif a.review_status == 'needs_attention' %}
+            <span class="qm-rev-pill is-attention">Needs Attention</span>
+            {% elif has_feedback %}
+            <span class="qm-rev-pill is-reviewed">Reviewed</span>
+            {% else %}
+            <span class="qm-rev-pill is-pending">Pending</span>
+            {% endif %}
+            {% if a.teacher_feedback and a.teacher_feedback|trim %}
+            <div class="qm-table-fb-snippet">
+              "{{ a.teacher_feedback[:120] }}{% if a.teacher_feedback|length > 120 %}…{% endif %}"
+              {% if a.reviewer %}<span>— {{ a.reviewer.full_name }}</span>{% endif %}
+            </div>
+            {% endif %}
+          </td>
+          <td>{{ a.submitted_at.strftime('%d %b %Y') if a.submitted_at else '—' }}</td>
+          <td><a class="text-link" href="{{ url_for('quiz.result', attempt_id=a.id) }}">View review →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% elif filter_mode == 'feedback' and total_count %}
+  <div class="empty-state compact-empty">
+    <h2>No teacher feedback yet</h2>
+    <p>Once an instructor reviews your submitted assessments and adds remarks, all feedback will appear here.</p>
+    <a class="btn btn-outline" href="{{ url_for('quiz.history') }}">Show all results</a>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div>
+    <h2>Your results will appear here</h2>
+    <p>Complete a published assessment to start building your learning record and receive teacher feedback.</p>
+    <a class="btn" href="{{ url_for('quiz.catalog') }}">Find an assessment</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

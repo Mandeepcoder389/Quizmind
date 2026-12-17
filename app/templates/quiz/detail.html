@@ -1,0 +1,72 @@
+{% extends 'admin_base.html' if current_user.role == 'admin' else 'base.html' %}
+{% block title %}{{ quiz.title }} · QuizMind{% endblock %}
+{% block breadcrumb %}{{ 'Assessment preview' if current_user.role != 'student' else quiz.title }}{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css') }}">
+{% endblock %}
+{% block content %}
+<section class="page-shell narrow">
+  <a class="back-link" href="{{ url_for('quiz.manage') if current_user.role in ('teacher', 'admin') else url_for('quiz.catalog') }}">← Back</a>
+  <div class="detail-panel">
+    <span class="subject-tag">{{ quiz.subject }}</span>
+    <h1>{{ quiz.title }}</h1>
+    <p class="detail-description">{{ quiz.description or 'Read the assessment details below before you begin.' }}</p>
+    <div class="detail-stats">
+      <div><strong>{{ quiz.questions|length }}</strong><span>Questions</span></div>
+      <div><strong>{{ quiz.duration_minutes }}</strong><span>Minutes</span></div>
+      <div><strong>{{ quiz.attempts|length }}</strong><span>Attempts</span></div>
+    </div>
+    {% if current_user.role == 'student' %}
+      <div class="instructions">
+        <h3>Before you begin</h3>
+        <ul>
+          <li>Make sure you have enough uninterrupted time to complete the assessment.</li>
+          <li>Your answers are submitted together when you finish or the timer expires.</li>
+          <li>Once submitted, your result will be available in your results history.</li>
+          <li>You cannot change your answers after submission.</li>
+          {% if proctor_policy.proctoring_enabled %}
+          <li><strong>CameraSecure AI Proctoring:</strong> Webcam verification is active for this assessment. Stay centered, keep other people out of frame, and avoid switching browser tabs.{% if proctor_policy.strict_mode %} Strict mode will auto-submit after {{ proctor_policy.max_violations }} alerts.{% endif %}</li>
+          {% endif %}
+        </ul>
+      </div>
+      {% if previous %}
+      <div class="previous-result">You have already completed this assessment. Your latest score: <strong>{{ previous.score }}/{{ previous.total_questions }}</strong> <a class="text-link" href="{{ url_for('quiz.result', attempt_id=previous.id) }}">View result</a></div>
+      {% endif %}
+      <form method="post" action="{{ url_for('quiz.start', quiz_id=quiz.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-wide" type="submit">Start assessment <span>→</span></button>
+      </form>
+    {% else %}
+      <div class="assessment-preview-actions">
+        <span class="status-pill {{ quiz.status }}">{{ quiz.status|title }}</span>
+        <a class="btn btn-outline" href="{{ url_for('quiz.edit', quiz_id=quiz.id) }}">Edit assessment</a>
+        <a class="btn" href="{{ url_for('quiz.reports', quiz_id=quiz.id) }}">View results</a>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if current_user.role in ('teacher', 'admin') %}
+  <section class="question-preview">
+    <div class="section-title">
+      <div><div class="eyebrow">TEACHER REVIEW</div><h2>Question preview</h2><p>Check the wording, options, correct answers, and explanations before publishing.</p></div>
+    </div>
+    {% for question in quiz.questions %}
+    <article class="question-preview-card">
+      <div class="question-preview-number">{{ '%02d'|format(loop.index) }}</div>
+      <div class="question-preview-content">
+        <h3>{{ question.prompt }}</h3>
+        <ol type="A">
+          {% for key, option in [('a', question.option_a), ('b', question.option_b), ('c', question.option_c), ('d', question.option_d)] %}
+          <li class="{{ 'correct-option' if question.correct_option == key else '' }}">{{ option }}{% if question.correct_option == key %}<span>Correct answer</span>{% endif %}</li>
+          {% endfor %}
+        </ol>
+        {% if question.explanation %}<p class="question-explanation"><strong>Why:</strong> {{ question.explanation }}</p>{% endif %}
+      </div>
+    </article>
+    {% else %}
+    <div class="empty-state"><h3>No questions added yet</h3><p>Edit this assessment to add its first question.</p></div>
+    {% endfor %}
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

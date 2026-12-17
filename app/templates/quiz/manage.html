@@ -1,0 +1,117 @@
+{% extends 'admin_base.html' if current_user.role == 'admin' else 'base.html' %}
+{% block title %}{{ 'Assessment management' if current_user.role == 'admin' else 'My assessments' }} · QuizMind{% endblock %}
+{% block breadcrumb %}{{ 'Assessment management' if current_user.role == 'admin' else 'My assessments' }}{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css') }}">
+{% endblock %}
+{% block content %}
+<section class="page-shell">
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">{{ 'PLATFORM CONTENT' if current_user.role == 'admin' else 'ASSESSMENT CENTRE' }}</div>
+      <h1>{{ 'Assessment management' if current_user.role == 'admin' else 'My assessments' }}</h1>
+      <p>{{ 'Review, edit, publish, and remove assessments across the platform.' if current_user.role == 'admin' else 'Create, publish, review student results, or remove assessments you own.' }}</p>
+    </div>
+    {% if current_user.role in ('teacher', 'admin') %}
+    <a class="btn" href="{{ url_for('quiz.create') }}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Create assessment</a>
+    {% endif %}
+  </div>
+
+  <div class="toolbar">
+    <span>{{ quizzes|length }} assessment{{ '' if quizzes|length == 1 else 's' }}</span>
+    <span class="muted">{% if current_user.role == 'admin' %}Changes affect the shared student library.{% else %}Only you can manage assessments you created.{% endif %}</span>
+  </div>
+
+  {% if quizzes %}
+  <div class="assessment-list">
+    {% for q in quizzes %}
+    <article class="assessment-row">
+      <div class="subject-mark">{{ q.subject[:1]|upper }}</div>
+      <div class="assessment-main">
+        {% set pol = proctor_policies.get(q.id) if proctor_policies else none %}
+        <div class="row-title">
+          <h3>{{ q.title }}</h3>
+          <span class="status-pill {{ q.status }}">{{ q.status|title }}</span>
+          {% if pol and pol.proctoring_enabled %}
+          <span class="status-pill" style="background:#eef2ff;color:#3952c7;">
+            CameraSecure{% if pol.strict_mode %} · {{ pol.max_violations }}-Strike{% endif %}
+          </span>
+          {% endif %}
+        </div>
+        <p>{{ q.subject }} <span>·</span> {{ q.questions|length }} questions <span>·</span> {{ q.duration_minutes }} min</p>
+        <small>
+          {% if current_user.role == 'admin' %}Created by {{ q.creator.full_name if q.creator else 'Unknown teacher' }} <span>·</span> {% endif %}
+          {{ q.attempts|length }} attempt{{ '' if q.attempts|length == 1 else 's' }}
+        </small>
+      </div>
+      <div class="row-actions">
+        <a class="text-link" href="{{ url_for('quiz.detail', quiz_id=q.id) }}">Preview questions</a>
+        <a class="text-link" href="{{ url_for('quiz.edit', quiz_id=q.id) }}">Edit</a>
+        <a class="text-link" href="{{ url_for('quiz.reports', quiz_id=q.id) }}">Results</a>
+        <form method="post" action="{{ url_for('quiz.publish', quiz_id=q.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-small btn-outline" type="submit">{{ 'Unpublish' if q.status == 'published' else 'Publish' }}</button>
+        </form>
+        {% if current_user.role in ('teacher', 'admin') %}
+        <button
+          type="button"
+          class="btn btn-small btn-danger"
+          data-delete-action="{{ url_for('quiz.delete', quiz_id=q.id) }}"
+          data-delete-title="Delete assessment?"
+          data-delete-msg='Permanently delete "{{ q.title }}" along with its {{ q.questions|length }} question(s) and {{ q.attempts|length }} student attempt(s)? This cannot be undone.'
+        >Delete</button>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></div>
+    <h2>No assessments yet</h2>
+    <p>{% if current_user.role == 'admin' %}Assessments created by teachers will appear here for platform-wide management.{% else %}Create a focused practice set and review it before publishing to students.{% endif %}</p>
+    {% if current_user.role in ('teacher', 'admin') %}<a class="btn" href="{{ url_for('quiz.create') }}">Create your first assessment</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<div class="cs-modal-backdrop" id="qm-delete-modal" role="dialog" aria-modal="true" aria-labelledby="qm-delete-title">
+  <div class="cs-modal">
+    <h3 id="qm-delete-title">Confirm deletion</h3>
+    <p id="qm-delete-msg">This action cannot be undone.</p>
+    <form method="post" id="qm-delete-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="cs-modal-actions">
+        <button type="button" class="btn btn-outline btn-small" id="qm-delete-cancel">Cancel</button>
+        <button type="submit" class="btn btn-small btn-danger">Confirm delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const modal = document.getElementById('qm-delete-modal');
+  const form = document.getElementById('qm-delete-form');
+  const titleEl = document.getElementById('qm-delete-title');
+  const msgEl = document.getElementById('qm-delete-msg');
+  const cancelBtn = document.getElementById('qm-delete-cancel');
+
+  document.querySelectorAll('[data-delete-action]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      form.action = btn.getAttribute('data-delete-action');
+      titleEl.textContent = btn.getAttribute('data-delete-title') || 'Confirm deletion';
+      msgEl.textContent = btn.getAttribute('data-delete-msg') || '';
+      modal.classList.add('open');
+    });
+  });
+
+  if (cancelBtn && modal) {
+    cancelBtn.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+  }
+});
+</script>
+{% endblock %}

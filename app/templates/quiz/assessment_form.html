@@ -1,0 +1,158 @@
+{% extends 'admin_base.html' if current_user.role == 'admin' else 'base.html' %}
+{% block title %}{{ 'Edit assessment' if quiz else 'Create assessment' }} · QuizMind{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css') }}">
+{% endblock %}
+{% block content %}
+<section class="page-shell narrow">
+  <a class="back-link" href="{{ url_for('quiz.manage') }}">← Back to assessments</a>
+  <div class="page-heading compact">
+    <div>
+      <div class="eyebrow">{{ 'EDIT ASSESSMENT' if quiz else 'NEW ASSESSMENT' }}</div>
+      <h1>{{ 'Edit assessment' if quiz else 'Create an assessment' }}</h1>
+      <p>{{ 'Update the details and questions, then save your changes.' if quiz else 'Set the details, add your questions, then save it as a draft.' }}</p>
+    </div>
+  </div>
+  <form method="post" class="form-panel" id="quiz-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-section">
+      <h2>Assessment details</h2>
+      <div class="field">
+        <label for="title">Assessment title</label>
+        <input id="title" name="title" required minlength="4" maxlength="180" value="{{ form_values.get('title', '') }}" placeholder="e.g. Introduction to Computer Networks">
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label for="subject">Subject</label>
+          <input id="subject" name="subject" required maxlength="100" value="{{ form_values.get('subject', '') }}" placeholder="e.g. Computer Science">
+        </div>
+        <div class="field">
+          <label for="duration">Time limit</label>
+          <div class="input-suffix">
+            <input id="duration" name="duration_minutes" type="number" min="1" max="180" value="{{ form_values.get('duration_minutes', 20) }}" required {% if quiz and not questions_editable %}readonly{% endif %}>
+            <span>minutes</span>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="description">Instructions <span class="optional">(optional)</span></label>
+        <textarea id="description" name="description" rows="3" maxlength="2000" placeholder="Add any instructions students should read before starting.">{{ form_values.get('description', '') }}</textarea>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>Exam Integrity &amp; Webcam Proctoring</h2>
+      <p>Configure CameraSecure webcam verification and automatic warning enforcement for this assessment.</p>
+      <div class="cs-policy-box">
+        <label class="cs-switch-row">
+          <span>
+            <strong>Enable CameraSecure webcam proctoring</strong>
+            <small>Requires camera verification before starting and flags missing faces, multiple people, head turns (left/right/down), and tab switches.</small>
+          </span>
+          <input type="checkbox" name="proctoring_enabled" {% if form_values.get('proctoring_enabled', True) %}checked{% endif %}>
+        </label>
+        <label class="cs-switch-row">
+          <span>
+            <strong>Auto-submit after warning limit</strong>
+            <small>Requires an active webcam and automatically submits the student's assessment when the configured warning limit is reached.</small>
+          </span>
+          <input type="checkbox" name="strict_mode" {% if form_values.get('strict_mode', True) %}checked{% endif %}>
+        </label>
+        <div class="field">
+          <label for="max_violations">Maximum warnings before auto-submit</label>
+          <div class="input-suffix">
+            <input id="max_violations" name="max_violations" type="number" min="2" max="25" value="{{ form_values.get('max_violations', 3) }}">
+            <span>warnings</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-head">
+        <div>
+          <h2>Questions</h2>
+          <p>Each question has four options, one correct answer, and an optional explanation.</p>
+        </div>
+        {% if questions_editable %}
+        <button type="button" class="btn btn-outline btn-small" id="add-question"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add question</button>
+        {% endif %}
+      </div>
+      {% if quiz and not questions_editable %}
+      <div class="form-notice" role="note">
+        This assessment has learner attempts. Questions and the time limit are locked to protect past results and active attempts. You can still update the title, subject, and instructions.
+      </div>
+      {% endif %}
+      <div id="question-list">
+        {% for question in question_values %}
+        {% set question_index = loop.index0 %}
+        <div class="question-editor" data-question>
+          <div class="question-editor-head"><strong>Question {{ loop.index }}</strong><span>Multiple choice</span></div>
+          {% if questions_editable %}
+          <div class="field">
+            <label>Question text</label>
+            <textarea name="question[]" required rows="2" maxlength="5000" placeholder="Write your question clearly...">{{ question.prompt }}</textarea>
+          </div>
+          <div class="option-grid">
+            {% for key in ['a', 'b', 'c', 'd'] %}
+            <div class="field">
+              <label>Option {{ key|upper }}</label>
+              <input name="option_{{ key }}[]" required maxlength="500" value="{{ question.options[key] }}" placeholder="Enter option {{ key|upper }}">
+            </div>
+            {% endfor %}
+          </div>
+          <div class="correct-select">
+            <label>Correct answer</label>
+            <div class="radio-options">
+              {% for key in ['a', 'b', 'c', 'd'] %}
+              <label><input type="radio" name="correct_{{ question_index }}" value="{{ key }}" {% if question.correct_option == key %}checked{% endif %} required> {{ key|upper }}</label>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="field">
+            <label>Answer explanation <span class="optional">(optional)</span></label>
+            <textarea name="explanation[]" rows="2" maxlength="2000" placeholder="Explain why this answer is correct.">{{ question.explanation }}</textarea>
+          </div>
+          {% else %}
+          <p>{{ question.prompt }}</p>
+          <ol type="A">
+            {% for key in ['a', 'b', 'c', 'd'] %}
+            <li>{{ question.options[key] }}{% if question.correct_option == key %} <strong>· Correct answer</strong>{% endif %}</li>
+            {% endfor %}
+          </ol>
+          {% if question.explanation %}<p class="muted">{{ question.explanation }}</p>{% endif %}
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-outline" href="{{ url_for('quiz.manage') }}">Cancel</a>
+      <button class="btn" type="submit">Save {{ 'changes' if quiz else 'assessment' }}</button>
+    </div>
+  </form>
+</section>
+
+{% if questions_editable %}
+<template id="question-template">
+  <div class="question-editor" data-question>
+    <div class="question-editor-head"><strong>New question</strong><button type="button" class="remove-question">Remove</button></div>
+    <div class="field"><label>Question text</label><textarea name="question[]" required rows="2" maxlength="5000" placeholder="Write your question clearly..."></textarea></div>
+    <div class="option-grid">
+      {% for key in ['a', 'b', 'c', 'd'] %}
+      <div class="field"><label>Option {{ key|upper }}</label><input name="option_{{ key }}[]" required maxlength="500" placeholder="Enter option {{ key|upper }}"></div>
+      {% endfor %}
+    </div>
+    <div class="correct-select">
+      <label>Correct answer</label>
+      <div class="radio-options">
+        {% for key in ['a', 'b', 'c', 'd'] %}
+        <label><input type="radio" name="correct_new" value="{{ key }}" {% if key == 'a' %}checked{% endif %} required> {{ key|upper }}</label>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="field"><label>Answer explanation <span class="optional">(optional)</span></label><textarea name="explanation[]" rows="2" maxlength="2000" placeholder="Explain why this answer is correct."></textarea></div>
+  </div>
+</template>
+{% endif %}
+{% endblock %}

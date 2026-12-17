@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block title %}My learning · QuizMind{% endblock %}
+{% block breadcrumb %}Student dashboard{% endblock %}
+{% block content %}
+<section class="dash-shell student-dashboard">
+  <header class="student-page-heading">
+    <div>
+      <div class="eyebrow">STUDENT DASHBOARD</div>
+      <h1>Welcome, {{ current_user.full_name.split(' ')[0] }}</h1>
+      <p>View available assessments, course notes, and instructor feedback.</p>
+    </div>
+    <div class="student-heading-actions">
+      <a class="btn btn-outline" href="{{ url_for('study.documents') }}">Study library</a>
+      <a class="btn" href="{{ url_for('quiz.catalog') }}">Browse assessments <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <section class="student-hero" aria-labelledby="student-hero-title">
+    <div class="student-hero-copy">
+      <span class="student-hero-label"><span></span> NEXT ASSESSMENT</span>
+      <h2 id="student-hero-title">{% if recommended_quiz %}{{ recommended_quiz.title }}{% else %}No quizzes published yet{% endif %}</h2>
+      {% if recommended_quiz %}
+        <p>{{ recommendation_reason }}</p>
+        <div class="student-recommendation">
+          <span class="student-recommendation-icon" aria-hidden="true"><i class="fa-solid fa-bullseye"></i></span>
+          <div>
+            <strong>{{ recommended_quiz.title }}</strong>
+            <span>{{ recommended_quiz.subject }} <i>·</i> {{ recommended_quiz.questions|length }} {{ 'question' if recommended_quiz.questions|length == 1 else 'questions' }} <i>·</i> {{ recommended_quiz.duration_minutes }} min</span>
+          </div>
+          <a href="{{ url_for('quiz.detail', quiz_id=recommended_quiz.id) }}" aria-label="View {{ recommended_quiz.title }}"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <a class="student-hero-link" href="{{ url_for('quiz.detail', quiz_id=recommended_quiz.id) }}">View suggested assessment <span aria-hidden="true">→</span></a>
+      {% else %}
+        <p>Your teachers have not published an assessment yet. Your study library and assistant are ready whenever you need them.</p>
+        <a class="student-hero-link" href="{{ url_for('study.documents') }}">Open your study library <span aria-hidden="true">→</span></a>
+      {% endif %}
+    </div>
+    <div class="student-hero-progress">
+      <div class="student-score-ring" style="--score: {{ average }}%;" role="img" aria-label="Average assessment score: {{ average }} percent">
+        <div><strong>{{ average }}%</strong><span>average score</span></div>
+      </div>
+      <p>{% if attempt_count %}Across {{ attempt_count }} completed {{ 'assessment' if attempt_count == 1 else 'assessments' }}{% else %}Complete an assessment to see your progress{% endif %}</p>
+    </div>
+  </section>
+
+  <section class="student-stats" aria-label="Your learning statistics">
+    <article class="student-stat-card">
+      <span class="student-stat-icon stat-violet" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
+      <div><span>Assessments available</span><strong>{{ available_count }}</strong><small>Published by your teachers</small></div>
+    </article>
+    <article class="student-stat-card">
+      <span class="student-stat-icon stat-mint" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+      <div><span>Completed</span><strong>{{ attempt_count }}</strong><small>Submitted attempts</small></div>
+    </article>
+    <article class="student-stat-card">
+      <span class="student-stat-icon stat-blue" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span>
+      <div><span>Subjects practiced</span><strong>{{ subject_performance|length }}</strong><small>Based on your results</small></div>
+    </article>
+  </section>
+
+  <div class="student-content-grid">
+    <section class="student-panel subject-panel">
+      <div class="student-section-heading">
+        <div><span class="student-section-kicker">PERSONAL INSIGHTS</span><h2>Subject progress</h2></div>
+        {% if subject_performance %}<a href="{{ url_for('quiz.history') }}">View all results <span aria-hidden="true">→</span></a>{% endif %}
+      </div>
+      {% if subject_performance %}
+        <p class="student-panel-intro">A snapshot of your average scores by subject. Start with the area that needs the most practice.</p>
+        <div class="subject-progress-list">
+          {% for item in subject_performance[:4] %}
+            <div class="subject-progress-item">
+              <div class="subject-progress-meta"><strong>{{ item.subject }}</strong><span>{{ item.average }}%</span></div>
+              <div class="subject-progress-track" role="progressbar" aria-label="{{ item.subject }} average" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ item.average }}"><span style="width: {{ item.average }}%"></span></div>
+              <small>{{ item.attempts }} {{ 'attempt' if item.attempts == 1 else 'attempts' }} completed</small>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="student-empty-inline">
+          <span aria-hidden="true"><i class="fa-solid fa-chart-simple"></i></span>
+          <div><strong>Your subject insights will appear here</strong><p>Complete your first assessment to see progress by subject.</p></div>
+          <a class="text-link" href="{{ url_for('quiz.catalog') }}">Find an assessment →</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <aside class="student-side-column">
+      {% if in_progress_attempt %}
+        <section class="student-panel resume-panel">
+          <span class="student-section-kicker">PICK UP WHERE YOU LEFT OFF</span>
+          <h2>{{ in_progress_attempt.quiz.title }}</h2>
+          <p>{{ in_progress_attempt.quiz.subject }} · Timed assessment</p>
+          <a class="btn" href="{{ url_for('quiz.take', attempt_id=in_progress_attempt.id) }}">Continue assessment <span aria-hidden="true">→</span></a>
+        </section>
+      {% endif %}
+      <section class="student-panel quick-links-panel">
+        <div class="student-section-heading"><div><span class="student-section-kicker">YOUR WORKSPACE</span><h2>Study tools</h2></div></div>
+        <a class="student-tool-link" href="{{ url_for('quiz.catalog') }}"><span class="student-tool-icon tool-violet" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span><span><strong>Assessment library</strong><small>Practice what you have learned</small></span><b aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></b></a>
+        <a class="student-tool-link" href="{{ url_for('quiz.history') }}"><span class="student-tool-icon tool-mint" aria-hidden="true"><i class="fa-solid fa-clock-rotate-left"></i></span><span><strong>Results &amp; review</strong><small>Learn from completed attempts</small></span><b aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></b></a>
+        <a class="student-tool-link" href="{{ url_for('study.assistant') }}"><span class="student-tool-icon tool-blue" aria-hidden="true"><i class="fa-solid fa-comments"></i></span><span><strong>Course Q&amp;A</strong><small>Ask about your course material</small></span><b aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></b></a>
+      </section>
+    </aside>
+  </div>
+
+  <section class="student-panel recent-panel">
+    <div class="student-section-heading">
+      <div><span class="student-section-kicker">TEACHER REVIEWS</span><h2>Instructor feedback &amp; remarks</h2></div>
+      <a href="{{ url_for('quiz.history', filter='feedback') }}">All feedback ({{ reviewed_count }}) <span aria-hidden="true">→</span></a>
+    </div>
+    {% if reviewed_attempts %}
+      <div class="recent-assessment-list">
+        {% for attempt in reviewed_attempts %}
+          <article class="recent-assessment" style="align-items:flex-start;">
+            <span class="recent-assessment-icon" aria-hidden="true"><i class="fa-solid fa-comment-dots"></i></span>
+            <div class="recent-assessment-main" style="white-space:normal;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong>{{ attempt.quiz.title }}</strong>
+                {% if attempt.review_status == 'approved' %}
+                <span class="qm-rev-pill is-approved">Approved</span>
+                {% elif attempt.review_status == 'needs_attention' %}
+                <span class="qm-rev-pill is-attention">Needs Attention</span>
+                {% else %}
+                <span class="qm-rev-pill is-reviewed">Reviewed</span>
+                {% endif %}
+              </div>
+              <span style="white-space:normal;margin-top:6px;color:#334155;">
+                {{ attempt.teacher_feedback or 'Marked as reviewed by instructor.' }}
+              </span>
+              <span style="margin-top:4px;">
+                {{ attempt.reviewer.full_name if attempt.reviewer else 'Instructor' }}
+                <i>·</i>
+                Score {{ attempt.score }}/{{ attempt.total_questions }}
+                {% if attempt.reviewed_at %}<i>·</i> {{ attempt.reviewed_at.strftime('%d %b %Y') }}{% endif %}
+              </span>
+            </div>
+            <a class="recent-review-link" href="{{ url_for('quiz.result', attempt_id=attempt.id) }}">Open <span aria-hidden="true">→</span></a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="recent-empty"><p class="student-panel-intro" style="margin:10px 0 0;">No instructor reviews yet. Teacher comments on your submitted assessments will appear here.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="student-panel recent-panel">
+    <div class="student-section-heading">
+      <div><span class="student-section-kicker">RECENT SUBMISSIONS</span><h2>Recent assessments</h2></div>
+      <a href="{{ url_for('quiz.history') }}">View all <span aria-hidden="true">→</span></a>
+    </div>
+    {% if recent_attempts %}
+      <div class="recent-assessment-list">
+        {% for attempt in recent_attempts %}
+          <article class="recent-assessment">
+            <span class="recent-assessment-icon" aria-hidden="true"><i class="fa-regular fa-file-lines"></i></span>
+            <div class="recent-assessment-main">
+              <strong>{{ attempt.quiz.title }}</strong>
+              <span>{{ attempt.quiz.subject }} <i>·</i> {{ attempt.submitted_at.strftime('%d %b %Y') if attempt.submitted_at else 'Submitted' }}{% if attempt.teacher_feedback or attempt.review_status != 'pending' %} <i>·</i> Reviewed{% endif %}</span>
+            </div>
+            <div class="recent-assessment-score"><strong>{{ (attempt.score / attempt.total_questions * 100)|round|int }}%</strong><span>{{ attempt.score }}/{{ attempt.total_questions }} correct</span></div>
+            <a class="recent-review-link" href="{{ url_for('quiz.result', attempt_id=attempt.id) }}">Review <span aria-hidden="true">→</span></a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="student-empty-inline recent-empty">
+        <span aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+        <div><strong>No completed assessments yet</strong><p>Your scores and answer reviews will show up here.</p></div>
+        <a class="btn btn-outline" href="{{ url_for('quiz.catalog') }}">Explore assessments</a>
+      </div>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+{% block title %}{{ quiz.title }} · Proctored Assessment · QuizMind{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css') }}">
+{% endblock %}
+{% block content %}
+<section class="cs-focus-shell">
+  <header class="cs-focus-topbar">
+    <div class="cs-focus-brand">
+      <div class="cs-shield" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></div>
+      <div>
+        <strong>{{ quiz.title }}</strong>
+        <small>{{ quiz.subject }} · {{ quiz.questions|length }} questions · {{ quiz.duration_minutes }} min limit</small>
+      </div>
+    </div>
+    <div class="cs-focus-status">
+      {% if proctor_policy.proctoring_enabled %}
+      <span class="cs-pill ready" id="cs-top-pill">CameraSecure · Fullscreen Lock</span>
+      {% else %}
+      <span class="cs-pill unmonitored">Focus Exam Mode</span>
+      {% endif %}
+      <div class="timer-card" style="min-width:105px;padding:7px 14px;">
+        <span>TIME LEFT</span>
+        <strong id="exam-timer" style="font-size:19px;">--:--</strong>
+      </div>
+    </div>
+  </header>
+
+  {% if proctor_policy.proctoring_enabled %}
+  <div class="cs-gate" id="cs-gate">
+    <div class="cs-gate-grid">
+      <div class="cs-preview-box" id="cs-preview-box">
+        <video id="cs-setup-video" autoplay playsinline muted></video>
+        <canvas id="cs-setup-canvas"></canvas>
+        <div class="cs-preview-guide" aria-hidden="true"></div>
+        <div class="cs-preview-tag">
+          <span class="cs-live-dot"></span>
+          <span id="cs-preview-tag-text">Checking camera...</span>
+        </div>
+      </div>
+
+      <div class="cs-gate-info">
+        <div class="eyebrow">FULLSCREEN PROCTORED EXAMINATION</div>
+        <h2>Verify webcam &amp; enter fullscreen</h2>
+        <p>This assessment opens in fullscreen mode without dashboard navigation. Natural eye movement while reading is fine—warnings only trigger if you turn your whole head away, switch tabs, exit fullscreen, or show a mobile phone (which auto-submits immediately; other warnings auto-submit after {{ proctor_policy.max_violations }} alerts).</p>
+        <ul class="cs-checklist">
+          <li id="cs-check-camera">
+            <span class="cs-check-icon">•</span>
+            <span class="cs-check-text">Requesting webcam permission...</span>
+          </li>
+          <li id="cs-check-face">
+            <span class="cs-check-icon">•</span>
+            <span class="cs-check-text">Waiting for single centered face detection...</span>
+          </li>
+          <li id="cs-check-focus">
+            <span class="cs-check-icon">•</span>
+            <span class="cs-check-text">Fullscreen &amp; tab-lock security ready</span>
+          </li>
+        </ul>
+
+        <div class="cs-gate-actions">
+          <button type="button" class="btn" id="cs-begin-btn" disabled>Calibrating camera...</button>
+          <button type="button" class="btn btn-outline btn-small" id="cs-retry-btn" hidden>Retry camera</button>
+          {% if not proctor_policy.strict_mode %}
+          <button type="button" class="btn btn-outline btn-small" id="cs-fallback-btn" hidden>Continue without camera (flagged)</button>
+          {% endif %}
+        </div>
+        <p class="cs-gate-note">Staying in fullscreen is required until you submit your answers.</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div id="cs-exam-content" class="{% if proctor_policy.proctoring_enabled %}cs-exam-locked{% endif %}">
+    {% if proctor_policy.proctoring_enabled %}
+    <div class="cs-alert-bar" id="cs-alert-bar" hidden role="alert">
+      <div>
+        <strong id="cs-alert-title">CameraSecure Warning</strong>
+        <small id="cs-alert-sub">Please keep your face centered on the screen.</small>
+      </div>
+      <span class="cs-pill warning">Active Guard</span>
+    </div>
+    {% endif %}
+
+    <div class="cs-exam-workspace" id="cs-exam-workspace">
+      <form method="post" id="exam-form" class="cs-exam-questions">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for q in quiz.questions %}
+        {% set q_num = loop.index %}
+        <article class="exam-question" id="question-{{ q_num }}" data-qindex="{{ q_num }}">
+          <div class="question-count">QUESTION {{ '%02d'|format(q_num) }} <span>OF {{ '%02d'|format(quiz.questions|length) }}</span></div>
+          <h2>{{ q.prompt }}</h2>
+          <div class="exam-options">
+            {% for key, option in [('a',q.option_a),('b',q.option_b),('c',q.option_c),('d',q.option_d)] %}
+            <label class="exam-option">
+              <input type="radio" name="q_{{ q.id }}" value="{{ key }}" data-q-radio="{{ q_num }}">
+              <span class="option-letter">{{ key|upper }}</span>
+              <span>{{ option }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </article>
+        {% endfor %}
+
+        <div class="cs-exam-bottom-submit">
+          <div>
+            <strong id="cs-answered-summary">0 of {{ quiz.questions|length }} questions answered</strong>
+            <small>Review your selected answers above, then submit when ready.</small>
+          </div>
+          {% if proctor_policy.proctoring_enabled %}
+          <button class="btn" type="button" id="cs-submit-trigger">Submit assessment →</button>
+          {% else %}
+          <button class="btn" type="submit" id="cs-plain-submit">Submit assessment →</button>
+          {% endif %}
+        </div>
+      </form>
+
+      <aside class="cs-exam-rail" aria-label="Assessment controls and proctoring monitor">
+        {% if proctor_policy.proctoring_enabled %}
+        <div class="cs-rail-card cs-rail-monitor" id="cs-hud" hidden>
+          <div class="cs-hud-head">
+            <div class="cs-hud-title">
+              <span class="cs-live-dot"></span>
+              <span>CameraSecure Monitor</span>
+            </div>
+            <span style="font-size:10px;opacity:0.8;">LIVE</span>
+          </div>
+          <div class="cs-hud-body">
+            <div class="cs-hud-video-wrap" id="cs-hud-video-wrap">
+              <video id="cs-hud-video" autoplay playsinline muted></video>
+              <canvas id="cs-hud-canvas"></canvas>
+            </div>
+            <div class="cs-hud-metrics">
+              <div class="cs-hud-row">
+                <span>Trust Score</span>
+                <strong id="cs-hud-trust">{{ proctor_session.trust_score if proctor_session else 100 }}%</strong>
+              </div>
+              <div class="cs-trust-track">
+                <div class="cs-trust-fill" id="cs-hud-trust-fill" style="width: {{ proctor_session.trust_score if proctor_session else 100 }}%;"></div>
+              </div>
+              <div class="cs-hud-row">
+                <span>Warnings</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="cs-warning-pips" id="cs-warning-pips" aria-hidden="true">
+                    {% set used_w = proctor_session.total_violations if proctor_session else 0 %}
+                    {% for i in range(1, (proctor_policy.max_violations if proctor_policy.strict_mode else 3) + 1) %}
+                    <span class="cs-pip {% if i <= used_w %}{{ 'is-critical' if used_w >= proctor_policy.max_violations else 'is-active' }}{% endif %}"></span>
+                    {% endfor %}
+                  </span>
+                  <strong id="cs-hud-violations">
+                    {% if proctor_policy.strict_mode %}
+                      {{ proctor_session.total_violations if proctor_session else 0 }} / {{ proctor_policy.max_violations }}
+                    {% else %}
+                      {{ proctor_session.total_violations if proctor_session else 0 }}
+                    {% endif %}
+                  </strong>
+                </div>
+              </div>
+              <div class="cs-hud-status-text" id="cs-hud-status">Monitoring active — eye movement is normal; keep head facing screen.</div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="cs-rail-card">
+          <div class="cs-qgrid-head">
+            <span>Question Progress</span>
+            <span id="cs-rail-answered">0 / {{ quiz.questions|length }}</span>
+          </div>
+          <div class="cs-qgrid" id="cs-qgrid">
+            {% for q in quiz.questions %}
+            <a class="cs-qgrid-pill" href="#question-{{ loop.index }}" data-qpill="{{ loop.index }}">{{ '%02d'|format(loop.index) }}</a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="cs-rail-card">
+          {% if proctor_policy.proctoring_enabled %}
+          <button type="button" class="btn cs-rail-submit-btn" id="cs-rail-submit-trigger">Submit assessment</button>
+          {% else %}
+          <button type="button" class="btn cs-rail-submit-btn" id="cs-rail-plain-submit">Submit assessment</button>
+          {% endif %}
+          <p style="margin:8px 0 0;font-size:11px;color:#6b788e;text-align:center;">Answers are locked after submission.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% if proctor_policy.proctoring_enabled %}
+<div class="cs-toast-stack" id="cs-toast-stack" aria-live="polite"></div>
+
+<div class="cs-lock-overlay" id="cs-lock-overlay" role="alertdialog" aria-modal="true" aria-labelledby="cs-lock-title">
+  <div class="cs-lock-card">
+    <span class="cs-pill high">Assessment Paused</span>
+    <h2 id="cs-lock-title">Fullscreen &amp; Tab Focus Required</h2>
+    <p id="cs-lock-msg">You exited fullscreen or switched away from the exam window. Return to fullscreen immediately to continue your assessment.</p>
+    <button type="button" class="btn" id="cs-resume-fullscreen" style="width:100%;">Return to Fullscreen Exam →</button>
+  </div>
+</div>
+
+<div class="cs-modal-backdrop" id="cs-submit-modal" role="dialog" aria-modal="true" aria-labelledby="cs-modal-title">
+  <div class="cs-modal">
+    <h3 id="cs-modal-title">Submit your assessment?</h3>
+    <p id="cs-modal-summary">Once submitted, your answers are locked and your CameraSecure proctoring session will conclude.</p>
+    <div class="cs-modal-actions">
+      <button type="button" class="btn btn-outline btn-small" id="cs-modal-cancel">Keep reviewing</button>
+      <button type="button" class="btn btn-small" id="cs-modal-confirm">Confirm &amp; submit</button>
+    </div>
+  </div>
+</div>
+
+<div class="cs-autosubmit-overlay" id="cs-autosubmit-overlay" role="alertdialog" aria-modal="true" aria-labelledby="cs-autosubmit-title">
+  <div class="cs-autosubmit-card">
+    <div class="cs-autosubmit-icon" aria-hidden="true">!</div>
+    <h2 id="cs-autosubmit-title">Assessment Auto-Submitted</h2>
+    <p id="cs-autosubmit-reason">CameraSecure detected a critical violation. Your selected answers are being saved and submitted automatically.</p>
+    <div class="cs-autosubmit-spinner"><span class="qm-spinner" style="margin:0;"></span> Saving &amp; finalizing report...</div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+window.quizDeadline = {{ deadline|tojson }};
+{% if proctor_policy.proctoring_enabled %}
+window.cameraSecureConfig = {
+  enabled: true,
+  strictMode: {{ proctor_policy.strict_mode|tojson }},
+  maxViolations: {{ proctor_policy.max_violations|tojson }},
+  sampleIntervalMs: {{ proctor_policy.sample_interval_ms|tojson }},
+  totalQuestions: {{ quiz.questions|length|tojson }},
+  csrfToken: {{ csrf_token()|tojson }},
+  verifyUrl: {{ url_for('quiz.proctor_verify', attempt_id=attempt.id)|tojson }},
+  frameUrl: {{ url_for('quiz.proctor_frame', attempt_id=attempt.id)|tojson }},
+  eventUrl: {{ url_for('quiz.proctor_event', attempt_id=attempt.id)|tojson }}
+};
+{% endif %}
+document.addEventListener('DOMContentLoaded', () => {
+  const radios = document.querySelectorAll('[data-q-radio]');
+  const summaryEl = document.getElementById('cs-answered-summary');
+  const railEl = document.getElementById('cs-rail-answered');
+  const total = {{ quiz.questions|length|tojson }};
+
+  function updateProgress() {
+    const answeredIndices = new Set();
+    radios.forEach((r) => {
+      if (r.checked) answeredIndices.add(r.getAttribute('data-q-radio'));
+    });
+    document.querySelectorAll('[data-qpill]').forEach((pill) => {
+      pill.classList.toggle('is-answered', answeredIndices.has(pill.getAttribute('data-qpill')));
+    });
+    const count = answeredIndices.size;
+    if (summaryEl) summaryEl.textContent = `${count} of ${total} questions answered`;
+    if (railEl) railEl.textContent = `${count} / ${total}`;
+  }
+  radios.forEach((r) => r.addEventListener('change', updateProgress));
+
+  const plainSubmitBtn = document.getElementById('cs-rail-plain-submit');
+  const examForm = document.getElementById('exam-form');
+  if (plainSubmitBtn && examForm) {
+    plainSubmitBtn.addEventListener('click', () => {
+      if (confirm('Submit your assessment now? You cannot change answers afterwards.')) {
+        examForm.submit();
+      }
+    });
+  }
+});
+</script>
+{% endblock %}
+{% block scripts_extra %}
+{% if proctor_policy.proctoring_enabled %}
+<script src="{{ url_for('static', filename='js/proctoring.js') }}"></script>
+{% endif %}
+{% endblock %}

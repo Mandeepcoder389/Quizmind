@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Assessment library · QuizMind{% endblock %}
+{% block breadcrumb %}Assessment library{% endblock %}
+{% block content %}
+<section class="page-shell assessment-library">
+  <header class="assessment-library-heading">
+    <div>
+      <div class="eyebrow">ASSESSMENTS</div>
+      <h1>Published Assessments</h1>
+      <p>Select a quiz to start, check time limits, or review past attempts.</p>
+    </div>
+    <a class="btn btn-outline" href="{{ url_for('quiz.history') }}">View results <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+  </header>
+
+  <section class="assessment-summary" aria-label="Assessment library overview">
+    <article class="assessment-summary-card">
+      <span class="assessment-summary-icon summary-violet" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
+      <div><small>Available assessments</small><strong>{{ all_count }}</strong><span>Ready to explore</span></div>
+    </article>
+    <article class="assessment-summary-card">
+      <span class="assessment-summary-icon summary-blue" aria-hidden="true"><i class="fa-solid fa-list-check"></i></span>
+      <div><small>Practice questions</small><strong>{{ question_count }}</strong><span>Across the library</span></div>
+    </article>
+    <article class="assessment-summary-card">
+      <span class="assessment-summary-icon summary-mint" aria-hidden="true"><i class="fa-solid fa-book"></i></span>
+      <div><small>Subjects</small><strong>{{ subject_count }}</strong><span>Different areas to learn</span></div>
+    </article>
+    <article class="assessment-summary-card">
+      <span class="assessment-summary-icon summary-peach" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span>
+      <div><small>Your average</small><strong>{{ average_score }}%</strong><span>{{ completed_count }} completed</span></div>
+    </article>
+  </section>
+
+  <section class="assessment-browser">
+    <div class="assessment-browser-heading">
+      <div>
+        <span class="assessment-section-kicker">ASSESSMENT LIBRARY</span>
+        <h2>Choose what to practise</h2>
+        <p>Use a subject or progress filter to find the right next step.</p>
+      </div>
+      <span class="assessment-library-count">{{ quizzes|length }} of {{ all_count }} assessments</span>
+    </div>
+
+    <nav class="assessment-status-tabs" aria-label="Filter by progress">
+      {% for key, label in [('all', 'All assessments'), ('new', 'Not started'), ('in_progress', 'In progress'), ('completed', 'Completed')] %}
+        <a class="{{ 'active' if status_filter == key else '' }}"
+           href="{{ url_for('quiz.catalog', status=key, subject=selected_subject or None, q=search_query or None, sort=sort_by) }}"
+           {% if status_filter == key %}aria-current="page"{% endif %}>
+          {{ label }} <span>{{ status_counts[key] }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+
+    <form class="assessment-filter-bar" method="get" action="{{ url_for('quiz.catalog') }}">
+      <label class="assessment-search" for="assessmentSearch">
+        <span aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <input id="assessmentSearch" type="search" name="q" value="{{ search_query }}" placeholder="Search quizzes or subjects" maxlength="100">
+      </label>
+      <label class="assessment-filter-select" for="assessmentSubject">
+        <span>Subject</span>
+        <select id="assessmentSubject" name="subject">
+          <option value="">All subjects</option>
+          {% for item in subjects %}<option value="{{ item }}" {% if selected_subject == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+        </select>
+      </label>
+      <input type="hidden" name="status" value="{{ status_filter }}">
+      <label class="assessment-filter-select sort-filter" for="assessmentSort">
+        <span>Sort by</span>
+        <select id="assessmentSort" name="sort">
+          <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Recently added</option>
+          <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Title A–Z</option>
+          <option value="shortest" {% if sort_by == 'shortest' %}selected{% endif %}>Shortest first</option>
+        </select>
+      </label>
+      <button class="btn assessment-filter-submit" type="submit">Apply filters</button>
+      {% if selected_subject or search_query or status_filter != 'all' or sort_by != 'newest' %}
+        <a class="assessment-clear-link" href="{{ url_for('quiz.catalog') }}">Clear</a>
+      {% endif %}
+    </form>
+
+    {% if subjects %}
+      <div class="assessment-subject-shortcuts" aria-label="Browse by subject">
+        <span>Browse subjects</span>
+        <a class="{{ 'active' if not selected_subject else '' }}" href="{{ url_for('quiz.catalog', status=status_filter, q=search_query or None, sort=sort_by) }}">All</a>
+        {% for item in subjects %}
+          <a class="{{ 'active' if selected_subject == item else '' }}" href="{{ url_for('quiz.catalog', subject=item, status=status_filter, q=search_query or None, sort=sort_by) }}">{{ item }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if quizzes %}
+      <div class="assessment-card-grid">
+        {% for quiz in quizzes %}
+          {% set active_attempt = in_progress_by_quiz.get(quiz.id) %}
+          {% set latest_result = latest_result_by_quiz.get(quiz.id) %}
+          <article class="assessment-card">
+            <div class="assessment-card-top">
+              <span class="assessment-subject-badge">{{ quiz.subject }}</span>
+              <span class="assessment-state {{ 'state-active' if active_attempt else ('state-complete' if quiz.id in completed else 'state-new') }}">
+                {% if active_attempt %}In progress{% elif quiz.id in completed %}Completed{% else %}New{% endif %}
+              </span>
+            </div>
+            <h3>{{ quiz.title }}</h3>
+            <p>{{ quiz.description or 'A focused practice set to help you check your understanding and build confidence.' }}</p>
+            <div class="assessment-card-meta">
+              <span><b aria-hidden="true"><i class="fa-regular fa-circle-question"></i></b>{{ quiz.questions|length }} {{ 'question' if quiz.questions|length == 1 else 'questions' }}</span>
+              <span><b aria-hidden="true"><i class="fa-regular fa-clock"></i></b>{{ quiz.duration_minutes }} min</span>
+            </div>
+            <div class="assessment-card-footer">
+              {% if active_attempt %}
+                <span class="assessment-activity-note">Ready to continue</span>
+                <a class="assessment-card-action" href="{{ url_for('quiz.take', attempt_id=active_attempt.id) }}">Continue <span aria-hidden="true">→</span></a>
+              {% else %}
+                <span class="assessment-activity-note">
+                  {% if latest_result %}Latest score {{ (latest_result.score / (latest_result.total_questions or 1) * 100)|round|int }}%{% else %}Not attempted yet{% endif %}
+                </span>
+                <a class="assessment-card-action" href="{{ url_for('quiz.detail', quiz_id=quiz.id) }}">
+                  {% if latest_result %}Practice again{% else %}View quiz{% endif %} <span aria-hidden="true">→</span>
+                </a>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="assessment-empty-state">
+        <span class="assessment-empty-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <h3>{% if all_count %}No assessments match these filters{% else %}Your assessment library is getting ready{% endif %}</h3>
+        <p>{% if all_count %}Try another search or clear the filters to see more quizzes.{% else %}New practice sets will appear here when your teachers publish them.{% endif %}</p>
+        {% if all_count %}<a class="btn btn-outline" href="{{ url_for('quiz.catalog') }}">Show all assessments</a>{% endif %}
+      </div>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

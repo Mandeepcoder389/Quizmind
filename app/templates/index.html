@@ -1,0 +1,723 @@
+{% extends 'base.html' %}
+{% block title %}Quizmind · Academic Assessments &amp; Course Study Workspace{% endblock %}
+{% block head_extra %}
+<style>
+  .hm-container {
+    width: min(1160px, calc(100% - 48px));
+    margin: 0 auto;
+  }
+  .hm-hero {
+    padding: 58px 0 56px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(320px, 0.94fr);
+    gap: 48px;
+    align-items: center;
+  }
+  .hm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid #dbe4ff;
+    background: #f5f7ff;
+    color: #3157d5;
+    font: 700 11px 'DM Sans', sans-serif;
+    letter-spacing: 0.7px;
+  }
+  .hm-hero h1 {
+    font: 800 clamp(36px, 4.3vw, 50px)/1.12 Manrope, sans-serif;
+    letter-spacing: -1.6px;
+    color: #0f172a;
+    margin: 18px 0 16px;
+  }
+  .hm-hero h1 span {
+    color: #3157d5;
+  }
+  .hm-lead {
+    font-size: 16px;
+    line-height: 1.75;
+    color: #475569;
+    max-width: 530px;
+    margin: 0 0 26px;
+  }
+  .hm-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hm-proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #475569;
+  }
+  .hm-proof span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .hm-proof i {
+    color: #16a34a;
+    font-size: 13px;
+  }
+  .hm-preview {
+    border: 1px solid #dbe2ee;
+    border-radius: 16px;
+    background: #ffffff;
+    padding: 24px 26px;
+    box-shadow: 0 20px 46px rgba(15, 23, 42, 0.08);
+  }
+  .hm-preview-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #eef2f6;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #64748b;
+  }
+  .hm-pill-ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    color: #15803d;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+  }
+  .hm-preview h3 {
+    margin: 16px 0 6px;
+    font: 800 18.5px Manrope, sans-serif;
+    color: #0f172a;
+  }
+  .hm-preview > p {
+    margin: 0 0 16px;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.55;
+  }
+  .hm-meter {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+  }
+  .hm-meter-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 7px;
+  }
+  .hm-meter-row strong {
+    color: #3157d5;
+  }
+  .hm-meter-track {
+    height: 6px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+  .hm-meter-track span {
+    display: block;
+    width: 96%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #3b82f6, #16a34a);
+  }
+  .hm-preview-items {
+    display: grid;
+    gap: 9px;
+  }
+  .hm-preview-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    font-size: 12.5px;
+  }
+  .hm-preview-item strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #0f172a;
+  }
+  .hm-preview-item strong i {
+    color: #3157d5;
+    width: 15px;
+    text-align: center;
+  }
+  .hm-preview-item span {
+    font-weight: 700;
+    color: #475569;
+    font-size: 11.5px;
+  }
+  .hm-band {
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 58px 0;
+  }
+  .hm-section {
+    padding: 58px 0;
+  }
+  .hm-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .hm-head h2 {
+    margin: 8px 0 0;
+    font: 800 clamp(24px, 3vw, 31px)/1.2 Manrope, sans-serif;
+    letter-spacing: -0.7px;
+    color: #0f172a;
+    max-width: 560px;
+  }
+  .hm-head p {
+    margin: 0;
+    max-width: 410px;
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.65;
+  }
+  .hm-feat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .hm-feat-card {
+    padding: 22px 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  }
+  .hm-feat-card:hover {
+    transform: translateY(-2px);
+    border-color: #cbd5e1;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.05);
+  }
+  .hm-feat-icon {
+    display: inline-grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border-radius: 10px;
+    background: #eef2ff;
+    color: #3157d5;
+    font-size: 16px;
+    margin-bottom: 14px;
+  }
+  .hm-feat-card h3 {
+    margin: 0 0 8px;
+    font: 700 16px Manrope, sans-serif;
+    color: #0f172a;
+  }
+  .hm-feat-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #475569;
+  }
+  .hm-roles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .hm-role-card {
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+  }
+  .hm-role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #3157d5;
+    font: 700 11.5px 'DM Sans', sans-serif;
+    margin-bottom: 12px;
+  }
+  .hm-role-pill.is-teal {
+    background: #ecfdf5;
+    color: #15803d;
+  }
+  .hm-role-pill.is-slate {
+    background: #f1f5f9;
+    color: #334155;
+  }
+  .hm-role-card h3 {
+    margin: 0 0 8px;
+    font: 700 17px Manrope, sans-serif;
+    color: #0f172a;
+  }
+  .hm-role-card > p {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #64748b;
+  }
+  .hm-role-card ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 7px;
+    font-size: 12.5px;
+    color: #334155;
+  }
+  .hm-role-card li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hm-role-card li i {
+    color: #3157d5;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .hm-dark-band {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 60px 0;
+  }
+  .hm-dark-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 48px;
+    align-items: center;
+  }
+  .hm-dark-band .eyebrow {
+    color: #93c5fd;
+  }
+  .hm-dark-band h2 {
+    margin: 10px 0 14px;
+    font: 800 clamp(26px, 3vw, 34px)/1.18 Manrope, sans-serif;
+    letter-spacing: -0.8px;
+    color: #ffffff;
+  }
+  .hm-dark-grid > div:first-child p {
+    margin: 0 0 22px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #cbd5e1;
+  }
+  .hm-pillars {
+    display: grid;
+    gap: 0;
+  }
+  .hm-pillar {
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .hm-pillar:first-child {
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .hm-pillar-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: rgba(59, 130, 246, 0.16);
+    color: #60a5fa;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .hm-pillar strong {
+    display: block;
+    font: 700 14px Manrope, sans-serif;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+  .hm-pillar small {
+    display: block;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #94a3b8;
+  }
+  .hm-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .hm-step {
+    padding: 18px 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+  }
+  .hm-step-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #f1f5ff;
+    color: #3157d5;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .hm-step h4 {
+    margin: 0 0 6px;
+    font: 700 15px Manrope, sans-serif;
+    color: #0f172a;
+  }
+  .hm-step p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #64748b;
+  }
+  .hm-faq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .hm-faq-grid details {
+    padding: 16px 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+  }
+  .hm-faq-grid summary {
+    font: 700 13.5px Manrope, sans-serif;
+    color: #0f172a;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hm-faq-grid summary::-webkit-details-marker {
+    display: none;
+  }
+  .hm-faq-grid summary::after {
+    content: '+';
+    color: #3157d5;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .hm-faq-grid details[open] summary::after {
+    content: '−';
+  }
+  .hm-faq-grid details p {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: #475569;
+  }
+  .hm-cta-strip {
+    margin-top: 42px;
+    padding: 28px 32px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 62%, #3157d5 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .hm-cta-strip h3 {
+    margin: 0 0 5px;
+    font: 800 22px Manrope, sans-serif;
+  }
+  .hm-cta-strip p {
+    margin: 0;
+    font-size: 13.5px;
+    color: #cbd5e1;
+  }
+  .hm-cta-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .hm-cta-primary {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #ffffff !important;
+  }
+  .hm-cta-primary:hover {
+    background: #f1f5f9 !important;
+  }
+  .hm-cta-secondary {
+    background: transparent !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  }
+  .hm-cta-secondary:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+  }
+  @media (max-width: 960px) {
+    .hm-hero,
+    .hm-dark-grid {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+    .hm-feat-grid,
+    .hm-roles-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hm-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .hm-container {
+      width: calc(100% - 32px);
+    }
+    .hm-hero {
+      padding: 36px 0 38px;
+    }
+    .hm-band,
+    .hm-section,
+    .hm-dark-band {
+      padding: 42px 0;
+    }
+    .hm-feat-grid,
+    .hm-roles-grid,
+    .hm-steps,
+    .hm-faq-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<section class="hm-container hm-hero">
+  <div>
+    <div class="hm-badge"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> COURSE &amp; EXAM PLATFORM</div>
+    <h1>Online exams, course study notes, and <span>webcam proctoring.</span></h1>
+    <p class="hm-lead">Keep course PDFs, draft questions, CameraSecure exams, and teacher feedback in one workspace for your classes.</p>
+    <div class="hm-actions">
+      <a class="btn" href="{{ url_for('auth.register') }}">Create account <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a class="btn btn-outline" href="{{ url_for('auth.login') }}">Sign in</a>
+    </div>
+    <div class="hm-proof">
+      <span><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Email OTP verification</span>
+      <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> CameraSecure proctoring</span>
+      <span><i class="fa-solid fa-comment-dots" aria-hidden="true"></i> Teacher feedback</span>
+    </div>
+  </div>
+
+  <div class="hm-preview" aria-label="Assessment overview">
+    <div class="hm-preview-top">
+      <span>SUBMISSION RECORD</span>
+      <span class="hm-pill-ok"><i class="fa-solid fa-video" aria-hidden="true"></i> CameraSecure Active</span>
+    </div>
+    <h3>Exam attempt summary</h3>
+    <p>Each submission records exam timing, student answers, camera check counts, and instructor comments.</p>
+    <div class="hm-meter">
+      <div class="hm-meter-row"><span>Session trust score</span><strong>96%</strong></div>
+      <div class="hm-meter-track"><span></span></div>
+    </div>
+    <div class="hm-preview-items">
+      <div class="hm-preview-item"><strong><i class="fa-solid fa-book-open" aria-hidden="true"></i> Course PDFs &amp; Q&amp;A</strong><span>Page citations</span></div>
+      <div class="hm-preview-item"><strong><i class="fa-solid fa-expand" aria-hidden="true"></i> Fullscreen exam lock</strong><span>3-warning limit</span></div>
+      <div class="hm-preview-item"><strong><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Instructor review</strong><span>Approved</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="hm-band">
+  <div class="hm-container">
+    <div class="hm-head">
+      <div>
+        <div class="eyebrow">CORE FEATURES</div>
+        <h2>Tools for daily study and proctored assessments</h2>
+      </div>
+      <p>Manage course documents, build question banks, run webcam-monitored exams, and review results.</p>
+    </div>
+    <div class="hm-feat-grid">
+      <article class="hm-feat-card">
+        <span class="hm-feat-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+        <h3>Course PDF library</h3>
+        <p>Upload lecture notes and syllabi to your account. Search passages and read answers with page numbers.</p>
+      </article>
+      <article class="hm-feat-card">
+        <span class="hm-feat-icon"><i class="fa-solid fa-file-circle-question" aria-hidden="true"></i></span>
+        <h3>Question builder</h3>
+        <p>Draft multiple-choice questions and explanations from uploaded PDFs and edit items before publishing.</p>
+      </article>
+      <article class="hm-feat-card">
+        <span class="hm-feat-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
+        <h3>CameraSecure OpenCV checks</h3>
+        <p>Monitors face presence and sustained head turns alongside fullscreen lock and a 3-warning limit.</p>
+      </article>
+      <article class="hm-feat-card">
+        <span class="hm-feat-icon"><i class="fa-solid fa-inbox" aria-hidden="true"></i></span>
+        <h3>All-submissions hub</h3>
+        <p>Review student answers, view proctoring logs across every quiz, or delete an attempt to allow a retake.</p>
+      </article>
+      <article class="hm-feat-card">
+        <span class="hm-feat-icon"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i></span>
+        <h3>Teacher feedback &amp; review</h3>
+        <p>Mark attempts as Reviewed, Approved, or Needs Attention and leave written notes for the student.</p>
+      </article>
+      <article class="hm-feat-card">
+        <span class="hm-feat-icon"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+        <h3>Account security</h3>
+        <p>Separate portals by role, 6-digit email OTP verification for students and teachers, and Google sign-in.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="hm-section">
+  <div class="hm-container">
+    <div class="hm-head">
+      <div>
+        <div class="eyebrow">PORTALS BY ROLE</div>
+        <h2>Separate workspaces for students, teachers, and admins</h2>
+      </div>
+      <p>Each role opens only the tools and records relevant to its work.</p>
+    </div>
+    <div class="hm-roles-grid">
+      <article class="hm-role-card">
+        <span class="hm-role-pill"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i> Student Portal</span>
+        <h3>Study notes, exams &amp; feedback</h3>
+        <p>Keep study files organized, take assigned assessments, and check instructor notes.</p>
+        <ul>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> Private PDF library &amp; page-cited Q&amp;A</li>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> Fullscreen CameraSecure exams</li>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> Answer key &amp; score breakdown</li>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> Teacher remarks on your dashboard</li>
+        </ul>
+      </article>
+      <article class="hm-role-card">
+        <span class="hm-role-pill is-teal"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Teacher Portal</span>
+        <h3>Create exams &amp; review attempts</h3>
+        <p>Publish assessments, configure proctoring rules, and send feedback to students.</p>
+        <ul>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> Manual &amp; PDF-based MCQ editor</li>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> Per-quiz CameraSecure settings</li>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> Unified submissions table</li>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> Review statuses &amp; written feedback</li>
+        </ul>
+      </article>
+      <article class="hm-role-card">
+        <span class="hm-role-pill is-slate"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Admin Portal</span>
+        <h3>Manage users &amp; quizzes</h3>
+        <p>Administer student, teacher, and staff accounts and oversee published exams.</p>
+        <ul>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> User directory &amp; role management</li>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> Institution, department &amp; ID fields</li>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> Account activation controls</li>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> Platform-wide quiz oversight</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="hm-dark-band">
+  <div class="hm-container hm-dark-grid">
+    <div>
+      <div class="eyebrow">EXAM PROCTORING &amp; SECURITY</div>
+      <h2>Fullscreen exams with OpenCV webcam checks.</h2>
+      <p>Before an exam begins, the webcam calibrates your position. During the quiz, natural eye movement stays uninterrupted while sustained head turns, missing faces, and tab switches trigger warnings.</p>
+      <a class="btn hm-cta-primary" href="{{ url_for('auth.login') }}">Sign in to Quizmind <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="hm-pillars">
+      <div class="hm-pillar">
+        <span class="hm-pillar-icon"><i class="fa-solid fa-face-viewfinder" aria-hidden="true"></i></span>
+        <span><strong>Head-Turn &amp; Presence Checks</strong><small>Detects sustained left, right, or downward head movement and missing faces using OpenCV.</small></span>
+      </div>
+      <div class="hm-pillar">
+        <span class="hm-pillar-icon"><i class="fa-solid fa-expand" aria-hidden="true"></i></span>
+        <span><strong>Fullscreen Exam Lock</strong><small>Hides sidebars during exams, logs tab switches, and keeps focus until submission.</small></span>
+      </div>
+      <div class="hm-pillar">
+        <span class="hm-pillar-icon"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+        <span><strong>3-Warning Auto-Submit</strong><small>Issues up to three clear warnings before submitting the assessment automatically.</small></span>
+      </div>
+      <div class="hm-pillar">
+        <span class="hm-pillar-icon"><i class="fa-solid fa-camera-rotate" aria-hidden="true"></i></span>
+        <span><strong>Audit Logs &amp; Retake Reset</strong><small>Teachers review event timelines and snapshots or delete an attempt to allow a retake.</small></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hm-section">
+  <div class="hm-container">
+    <div class="hm-head">
+      <div>
+        <div class="eyebrow">WORKFLOW</div>
+        <h2>How Quizmind works</h2>
+      </div>
+    </div>
+    <div class="hm-steps">
+      <div class="hm-step"><span class="hm-step-icon"><i class="fa-solid fa-envelope-circle-check" aria-hidden="true"></i></span><h4>1. Verify &amp; register</h4><p>Create a student or teacher account using a strong password and email OTP code.</p></div>
+      <div class="hm-step"><span class="hm-step-icon"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></span><h4>2. Upload or draft</h4><p>Add course PDFs for study Q&amp;A or build a multiple-choice quiz draft.</p></div>
+      <div class="hm-step"><span class="hm-step-icon"><i class="fa-solid fa-laptop-code" aria-hidden="true"></i></span><h4>3. Take exam</h4><p>Complete webcam calibration and submit inside CameraSecure fullscreen mode.</p></div>
+      <div class="hm-step"><span class="hm-step-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span><h4>4. Review &amp; feedback</h4><p>Teachers grade and comment on attempts; students view feedback in their dashboard.</p></div>
+    </div>
+
+    <div class="hm-head" style="margin-top: 50px; margin-bottom: 12px;">
+      <div>
+        <div class="eyebrow">COMMON QUESTIONS</div>
+        <h2>Frequently asked questions</h2>
+      </div>
+    </div>
+    <div class="hm-faq-grid">
+      <details>
+        <summary>Who needs email OTP verification?</summary>
+        <p>Students and teachers verify their email with a 6-digit OTP when registering or signing in. Admins sign in through the Admin tab with their credentials.</p>
+      </details>
+      <details>
+        <summary>Can I sign in with Google?</summary>
+        <p>Yes. Existing Student and Teacher accounts can use "Continue with Google" on the login page. New users register first to create an account.</p>
+      </details>
+      <details>
+        <summary>Where do students see teacher feedback?</summary>
+        <p>Review statuses and instructor comments appear on the student dashboard, results history page, and individual attempt summary.</p>
+      </details>
+      <details>
+        <summary>What triggers a CameraSecure warning?</summary>
+        <p>Exiting fullscreen, switching tabs, missing a face on camera, or turning your head sharply away issues a warning. Three warnings auto-submit the exam.</p>
+      </details>
+    </div>
+
+    <div class="hm-cta-strip">
+      <div>
+        <h3>Get started with Quizmind</h3>
+        <p>Create your account or sign in to access your workspace.</p>
+      </div>
+      <div class="hm-cta-actions">
+        <a class="btn hm-cta-primary" href="{{ url_for('auth.register') }}">Create account <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        <a class="btn hm-cta-secondary" href="{{ url_for('auth.login') }}">Sign in</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

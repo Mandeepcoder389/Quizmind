@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% block title %}Submission Record · {{ attempt.quiz.title }} · QuizMind{% endblock %}
+{% block breadcrumb %}Result · {{ attempt.quiz.title }}{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css') }}">
+{% endblock %}
+{% block content %}
+{% set total_q = attempt.total_questions or 1 %}
+{% set pct = (attempt.score / total_q * 100)|round|int %}
+{% set answered_count = answers.values()|selectattr('selected_option')|list|length %}
+{% set unanswered = attempt.quiz.questions|length - answered_count %}
+{% set wrong_count = answered_count - attempt.score %}
+<section class="page-shell qm-result-shell">
+  <div class="qm-record-card">
+    <div class="qm-record-header">
+      <div>
+        <div class="qm-record-kicker">
+          <span>Assessment Submission Record</span>
+          <span>·</span>
+          <span>Attempt #{{ attempt.id }}</span>
+          <span>·</span>
+          <span>{{ attempt.quiz.subject }}</span>
+        </div>
+        <h1>{{ attempt.quiz.title }}</h1>
+        <p class="qm-record-sub">Candidate: <strong>{{ current_user.full_name }}</strong> ({{ current_user.email }})</p>
+        <div class="qm-record-badges">
+          <span class="cs-pill {{ 'ready' if pct >= 70 else ('moderate' if pct >= 45 else 'high') }}">
+            {{ 'Passed' if pct >= 60 else 'Needs Review' }} · {{ pct }}%
+          </span>
+          {% if proctor_summary and proctor_summary.has_session %}
+            {% if proctor_summary.auto_submitted %}
+            <span class="cs-pill high">Auto-submitted by CameraSecure ({{ proctor_summary.total_violations }}/{{ proctor_policy.max_violations }} warnings)</span>
+            {% else %}
+            <span class="cs-pill {{ proctor_summary.risk_level }}">CameraSecure {{ proctor_summary.trust_score }}% Trust · {{ proctor_summary.total_violations }}/{{ proctor_policy.max_violations }} warnings</span>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="qm-score-summary-box">
+        <div class="qm-score-top">
+          <strong>{{ attempt.score }}/{{ attempt.total_questions }}</strong>
+          <span>{{ pct }}%</span>
+        </div>
+        <div class="qm-score-bar">
+          <div class="qm-score-bar-fill {{ 'is-mid' if 45 <= pct < 70 else ('is-low' if pct < 45 else '') }}" style="width: {{ pct }}%;"></div>
+        </div>
+        <div class="qm-score-caption">
+          {{ attempt.score }} correct · {{ wrong_count if wrong_count > 0 else 0 }} incorrect · {{ unanswered if unanswered > 0 else 0 }} unanswered
+        </div>
+      </div>
+    </div>
+
+    <div class="qm-meta-grid">
+      <div class="qm-meta-cell">
+        <span>Started At</span>
+        <strong>{{ attempt.started_at.strftime('%d %b %Y, %I:%M %p') if attempt.started_at else '—' }}</strong>
+      </div>
+      <div class="qm-meta-cell">
+        <span>Submitted At</span>
+        <strong>{{ attempt.submitted_at.strftime('%d %b %Y, %I:%M %p') if attempt.submitted_at else '—' }}</strong>
+      </div>
+      <div class="qm-meta-cell">
+        <span>Time Taken</span>
+        <strong>{{ proctor_summary.duration_text if proctor_summary else '—' }} <span class="muted" style="font-weight:500;">/ {{ attempt.quiz.duration_minutes }}m limit</span></strong>
+      </div>
+      <div class="qm-meta-cell">
+        <span>Submission Mode</span>
+        <strong>{{ proctor_summary.submission_mode if proctor_summary else 'Submitted manually' }}</strong>
+      </div>
+      <div class="qm-meta-cell">
+        <span>Grading Method</span>
+        <strong>Automated · Answer Key</strong>
+      </div>
+      <div class="qm-meta-cell">
+        <span>Proctoring Integrity</span>
+        <strong>
+          {% if proctor_summary and proctor_summary.has_session %}
+            {{ proctor_summary.trust_score }}% Trust ({{ proctor_summary.face_presence_pct }}% face presence)
+          {% else %}
+            Unmonitored
+          {% endif %}
+        </strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="qm-student-feedback-card">
+    <div class="qm-feedback-panel-head">
+      <div>
+        <div class="eyebrow">INSTRUCTOR REVIEW &amp; FEEDBACK</div>
+        <h2>Teacher remarks</h2>
+      </div>
+      <div>
+        {% set has_feedback = (attempt.teacher_feedback and attempt.teacher_feedback|trim) or (attempt.review_status and attempt.review_status != 'pending') %}
+        {% if attempt.review_status == 'approved' %}
+        <span class="qm-rev-pill is-approved">Approved</span>
+        {% elif attempt.review_status == 'needs_attention' %}
+        <span class="qm-rev-pill is-attention">Needs Attention</span>
+        {% elif has_feedback %}
+        <span class="qm-rev-pill is-reviewed">Reviewed</span>
+        {% else %}
+        <span class="qm-rev-pill is-pending">Awaiting Review</span>
+        {% endif %}
+      </div>
+    </div>
+    {% if attempt.teacher_feedback and attempt.teacher_feedback|trim %}
+    <p class="qm-student-feedback-body">{{ attempt.teacher_feedback }}</p>
+    <div class="qm-student-feedback-meta">
+      Reviewed by <strong>{{ attempt.reviewer.full_name if attempt.reviewer else attempt.quiz.creator.full_name }}</strong>
+      {% if attempt.reviewed_at %} · {{ attempt.reviewed_at.strftime('%d %b %Y, %I:%M %p') }}{% endif %}
+    </div>
+    {% elif attempt.review_status and attempt.review_status != 'pending' %}
+    <p class="qm-student-feedback-body">Your instructor marked this submission as <strong>{{ attempt.review_status.replace('_', ' ')|title }}</strong>.</p>
+    <div class="qm-student-feedback-meta">
+      Reviewed by <strong>{{ attempt.reviewer.full_name if attempt.reviewer else attempt.quiz.creator.full_name }}</strong>
+      {% if attempt.reviewed_at %} · {{ attempt.reviewed_at.strftime('%d %b %Y, %I:%M %p') }}{% endif %}
+    </div>
+    {% else %}
+    <p class="qm-student-feedback-empty">Your teacher has not added written feedback for this submission yet. Check back after review.</p>
+    {% endif %}
+  </div>
+
+  <div class="qm-qnav-card">
+    <div class="qm-qnav-head">
+      <strong>Question Summary ({{ attempt.quiz.questions|length }} items)</strong>
+      <div class="qm-qnav-legend">
+        <span><i style="background:#16845b;"></i>Correct ({{ attempt.score }})</span>
+        <span><i style="background:#c8443d;"></i>Incorrect ({{ wrong_count if wrong_count > 0 else 0 }})</span>
+        <span><i style="background:#94a3b8;"></i>Unanswered ({{ unanswered if unanswered > 0 else 0 }})</span>
+      </div>
+    </div>
+    <div class="qm-qnav-grid">
+      {% for q in attempt.quiz.questions %}
+      {% set a = answers.get(q.id) %}
+      {% set q_state = 'is-correct' if (a and a.is_correct) else ('is-wrong' if (a and a.selected_option) else 'is-blank') %}
+      <a class="qm-qnav-pill {{ q_state }}" href="#review-q-{{ loop.index }}">{{ '%02d'|format(loop.index) }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="qm-review-toolbar">
+    <div>
+      <h2>Question Breakdown</h2>
+      <p>Compare your selected responses against the official answer key.</p>
+    </div>
+    <div class="qm-filter-pills" role="group" aria-label="Filter questions">
+      <button type="button" class="qm-filter-btn is-active" data-filter="all">All ({{ attempt.quiz.questions|length }})</button>
+      <button type="button" class="qm-filter-btn" data-filter="correct">Correct ({{ attempt.score }})</button>
+      <button type="button" class="qm-filter-btn" data-filter="wrong">Incorrect / Unanswered ({{ attempt.total_questions - attempt.score }})</button>
+    </div>
+  </div>
+
+  <div class="qm-review-list" id="qm-review-list">
+    {% for q in attempt.quiz.questions %}
+    {% set a = answers.get(q.id) %}
+    {% set selected = a.selected_option if a else none %}
+    {% set is_right = a and a.is_correct %}
+    <article class="qm-review-card" id="review-q-{{ loop.index }}" data-state="{{ 'correct' if is_right else 'wrong' }}">
+      <div class="qm-review-head">
+        <span class="qm-review-qnum">Question {{ '%02d'|format(loop.index) }} of {{ '%02d'|format(attempt.quiz.questions|length) }}</span>
+        {% if is_right %}
+        <span class="cs-pill ready">Correct</span>
+        {% elif selected %}
+        <span class="cs-pill high">Incorrect</span>
+        {% else %}
+        <span class="cs-pill unmonitored">Not answered</span>
+        {% endif %}
+      </div>
+      <h3>{{ q.prompt }}</h3>
+      <div class="qm-option-list">
+        {% for key, option in [('a', q.option_a), ('b', q.option_b), ('c', q.option_c), ('d', q.option_d)] %}
+        {% set is_correct_opt = (key == q.correct_option) %}
+        {% set is_user_wrong = (selected == key and not is_correct_opt) %}
+        <div class="qm-option-item {% if is_correct_opt %}is-correct{% elif is_user_wrong %}is-wrong{% endif %}">
+          <span class="qm-option-key">{{ key|upper }}</span>
+          <span>{{ option }}</span>
+          {% if is_correct_opt and selected == key %}
+          <span class="qm-option-tag">Your answer · Correct</span>
+          {% elif is_correct_opt %}
+          <span class="qm-option-tag">Correct answer</span>
+          {% elif is_user_wrong %}
+          <span class="qm-option-tag">Your answer</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% if q.explanation %}
+      <div class="qm-explanation-box">
+        <strong>Explanation:</strong> {{ q.explanation }}
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="form-actions" style="margin-top: 26px;">
+    <a class="btn btn-outline" href="{{ url_for('quiz.history') }}">Results history</a>
+    <a class="btn" href="{{ url_for('quiz.catalog') }}">Back to assessments</a>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const buttons = document.querySelectorAll('.qm-filter-btn');
+  const cards = document.querySelectorAll('#qm-review-list .qm-review-card');
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      buttons.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      const filter = btn.getAttribute('data-filter');
+      cards.forEach((card) => {
+        card.style.display = filter === 'all' || card.getAttribute('data-state') === filter ? '' : 'none';
+      });
+    });
+  });
+});
+</script>
+{% endblock %}

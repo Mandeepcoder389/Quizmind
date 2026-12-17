@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>{% block title %}QuizMind{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="{% if exam_focus_mode %}exam-focus-body{% elif current_user.is_authenticated %}workspace-body{% else %}public-body{% endif %}">
+{% if current_user.is_authenticated and not exam_focus_mode %}
+  <aside class="app-sidebar" id="appSidebar" aria-label="Main workspace navigation">
+    <a class="side-brand" href="{{ url_for('dashboard.home') }}">
+      <span class="brand-logo-wrap"><img src="{{ url_for('static', filename='img/quizmind-mark.png') }}" alt="Quizmind emblem"></span>
+      <span class="brand-wordmark-col"><img class="qm-wordmark-img" src="{{ url_for('static', filename='img/quizmind-wordmark.png') }}" alt="Quizmind"><small>LEARNING WORKSPACE</small></span>
+    </a>
+    <a class="side-profile" href="{{ url_for('dashboard.profile') if current_user.role in ('student', 'teacher') else url_for('dashboard.admin') }}">
+      <div class="avatar">{% if current_user.avatar_filename %}<img class="avatar-img" src="{{ url_for('dashboard.avatar_file', filename=current_user.avatar_filename) }}" alt="{{ current_user.full_name }}">{% else %}{{ current_user.full_name[:1]|upper }}{% endif %}</div>
+      <div><strong>{{ current_user.full_name }}</strong><small>{{ current_user.role|title }} account</small></div>
+    </a>
+    <nav class="side-nav">
+      <div class="side-label">OVERVIEW</div>
+      <a href="{{ url_for('dashboard.home') }}"><span aria-hidden="true"><i class="fa-solid fa-house"></i></span> Dashboard</a>
+      {% if current_user.role == 'student' %}
+      <div class="side-label">ASSESSMENTS</div>
+      <a href="{{ url_for('quiz.catalog') }}"><span aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span> Assessment library</a>
+      <a href="{{ url_for('quiz.history') }}"><span aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span> Results &amp; review</a>
+      <div class="side-label">STUDY TOOLS</div>
+      <a href="{{ url_for('study.documents') }}"><span aria-hidden="true"><i class="fa-solid fa-book-open"></i></span> Study library</a>
+      <a href="{{ url_for('study.assistant') }}"><span aria-hidden="true"><i class="fa-solid fa-comments"></i></span> Course Q&amp;A</a>
+      <div class="side-label">ACCOUNT</div>
+      <a href="{{ url_for('dashboard.profile') }}"><span aria-hidden="true"><i class="fa-regular fa-circle-user"></i></span> My profile</a>
+      {% elif current_user.role == 'teacher' %}
+      <div class="side-label">STUDY TOOLS</div>
+      <a href="{{ url_for('study.documents') }}"><span aria-hidden="true"><i class="fa-solid fa-book-open"></i></span> Study library</a>
+      <a href="{{ url_for('study.assistant') }}"><span aria-hidden="true"><i class="fa-solid fa-comments"></i></span> Course Q&amp;A</a>
+      <div class="side-label">ASSESSMENTS</div>
+      <a href="{{ url_for('study.question_builder') }}"><span aria-hidden="true"><i class="fa-solid fa-file-circle-question"></i></span> Question builder</a>
+      <a href="{{ url_for('quiz.manage') }}"><span aria-hidden="true"><i class="fa-solid fa-clipboard-list"></i></span> Manage assessments</a>
+      <a href="{{ url_for('quiz.submissions') }}"><span aria-hidden="true"><i class="fa-solid fa-inbox"></i></span> All submissions</a>
+      <a href="{{ url_for('quiz.create') }}"><span aria-hidden="true"><i class="fa-solid fa-plus"></i></span> Create assessment</a>
+      <div class="side-label">ACCOUNT</div>
+      <a href="{{ url_for('dashboard.profile') }}"><span aria-hidden="true"><i class="fa-regular fa-circle-user"></i></span> My profile</a>
+      {% elif current_user.role == 'admin' %}
+      <div class="side-label">ADMINISTRATION</div>
+      <a href="{{ url_for('dashboard.admin') }}"><span aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span> Control centre</a>
+      <a href="{{ url_for('dashboard.admin_users') }}"><span aria-hidden="true"><i class="fa-solid fa-users"></i></span> Manage accounts</a>
+      <a href="{{ url_for('dashboard.admin_user_create') }}"><span aria-hidden="true"><i class="fa-solid fa-user-plus"></i></span> Create account</a>
+      <a href="{{ url_for('quiz.manage') }}"><span aria-hidden="true"><i class="fa-solid fa-clipboard-list"></i></span> Manage assessments</a>
+      <a href="{{ url_for('quiz.create') }}"><span aria-hidden="true"><i class="fa-solid fa-plus"></i></span> Create assessment</a>
+      {% endif %}
+    </nav>
+    <div class="side-bottom">
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="side-logout">
+          <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+          <span>Sign out</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+  <div class="workspace-main">
+    <header class="workspace-topbar">
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation" aria-controls="appSidebar" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <div class="breadcrumb">Workspace <span>/</span> {% block breadcrumb %}Overview{% endblock %}</div>
+      <div class="topbar-right">
+        <div class="user-menu-wrap" data-user-menu>
+          <button type="button" class="user-menu-trigger" data-user-menu-btn aria-expanded="false" aria-haspopup="menu">
+            <span class="top-avatar">
+              {% if current_user.avatar_filename %}
+              <img class="avatar-img" src="{{ url_for('dashboard.avatar_file', filename=current_user.avatar_filename) }}" alt="{{ current_user.full_name }}">
+              {% else %}
+              {{ current_user.full_name[:1]|upper }}
+              {% endif %}
+            </span>
+            <span class="user-menu-name">{{ current_user.full_name }}</span>
+            <i class="fa-solid fa-chevron-down user-menu-caret" aria-hidden="true"></i>
+          </button>
+          <div class="user-menu-dropdown" data-user-menu-panel hidden role="menu">
+            <div class="user-menu-header">
+              <strong>{{ current_user.full_name }}</strong>
+              <small>{{ current_user.email }}</small>
+              <span class="user-menu-role">{{ current_user.role|title }} account</span>
+            </div>
+            {% if current_user.role in ('student', 'teacher') %}
+            <a class="user-menu-item" href="{{ url_for('dashboard.profile') }}" role="menuitem"><i class="fa-regular fa-user" aria-hidden="true"></i> My profile</a>
+            <a class="user-menu-item" href="{{ url_for('dashboard.profile_edit') }}" role="menuitem"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> {{ 'Complete profile setup' if current_user.needs_profile_setup else 'Edit profile' }}</a>
+            {% endif %}
+            <div class="user-menu-sep" role="separator"></div>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="user-menu-item is-danger" role="menuitem"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Sign out</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </header>
+{% elif not exam_focus_mode %}
+  <header class="topbar">
+    <div class="nav-wrap">
+      <a class="brand" href="{{ url_for('main.index') }}">
+        <span class="brand-logo-wrap is-nav"><img src="{{ url_for('static', filename='img/quizmind-mark.png') }}" alt="Quizmind emblem"></span>
+        <img class="qm-wordmark-img is-nav" src="{{ url_for('static', filename='img/quizmind-wordmark.png') }}" alt="Quizmind">
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link{% if request.endpoint == 'main.index' %} is-active{% endif %}" href="{{ url_for('main.index') }}">Home</a>
+        <a class="nav-link{% if request.endpoint == 'auth.login' %} is-active{% endif %}" href="{{ url_for('auth.login') }}">Sign in</a>
+        <a class="nav-cta{% if request.endpoint == 'auth.register' %} is-active{% endif %}" href="{{ url_for('auth.register') }}">Create account <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </nav>
+    </div>
+  </header>
+{% endif %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}<div class="flash-wrap">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+{% if current_user.is_authenticated and current_user.needs_profile_setup and not exam_focus_mode and request.endpoint != 'dashboard.profile_edit' %}
+  <div class="flash-wrap">
+    <div class="setup-workspace-notice" role="status">
+      <div>
+        <strong>Profile setup incomplete</strong>
+        <span>You can browse pages now, but you must complete your profile before taking quizzes, uploading documents, or authoring content.</span>
+      </div>
+      <a class="btn btn-small" href="{{ url_for('dashboard.profile_edit') }}">Set up profile <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </div>
+{% endif %}
+<main class="{% if exam_focus_mode %}exam-focus-main{% elif current_user.is_authenticated %}workspace-content{% endif %}">{% block content %}{% endblock %}</main>
+{% if current_user.is_authenticated and not exam_focus_mode %}
+    <footer class="workspace-footer">
+      <div class="workspace-footer-inner">
+        <span class="wf-brand"><img class="wf-logo-img" src="{{ url_for('static', filename='img/quizmind-mark.png') }}" alt="Quizmind"> <img class="qm-wordmark-img is-sm" src="{{ url_for('static', filename='img/quizmind-wordmark.png') }}" alt="Quizmind"></span>
+        <span class="wf-copy">© 2026 Quizmind. All rights reserved.</span>
+      </div>
+    </footer>
+  </div>
+{% elif not exam_focus_mode %}
+  <footer class="footer"><div class="footer-inner"><span class="brand mini"><img class="wf-logo-img" src="{{ url_for('static', filename='img/quizmind-mark.png') }}" alt="Quizmind"> <img class="qm-wordmark-img is-sm" src="{{ url_for('static', filename='img/quizmind-wordmark.png') }}" alt="Quizmind"></span><span>Online Assessments &amp; Course Workspace</span><span>© 2026 Quizmind</span></div></footer>
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/workspace.js') }}"></script>
+{% block scripts_extra %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}Access restricted — QuizMind{% endblock %}{% block content %}<section class="error-page"><span>403</span><h1>This area is restricted</h1><p>Your account does not have permission to view this page.</p><a class="btn" href="{{ url_for('dashboard.home') }}">Return to my workspace</a></section>{% endblock %}

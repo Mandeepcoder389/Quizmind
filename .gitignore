@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+instance/
+.pytest_cache/
+uploads/*
+!uploads/.gitkeep
+vector_store/*
+!vector_store/.gitkeep
+proctor_evidence/*
+!proctor_evidence/.gitkeep

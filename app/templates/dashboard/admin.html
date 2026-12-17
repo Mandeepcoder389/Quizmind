@@ -1,0 +1,53 @@
+{% extends 'admin_base.html' %}
+{% block title %}Administration · QuizMind{% endblock %}
+{% block breadcrumb %}Administration{% endblock %}
+{% block content %}
+<section class="dash-shell">
+  <div class="dash-heading">
+    <div>
+      <div class="eyebrow">ADMINISTRATION</div>
+      <h1>Manage QuizMind</h1>
+      <p>Accounts, assessments, and student results in one place.</p>
+    </div>
+    <span class="role-pill admin-pill">Administrator</span>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><span>Total accounts</span><strong>{{ total_users }}</strong><small>Student, teacher, and admin accounts</small></div>
+    <div class="stat-card"><span>Active accounts</span><strong>{{ active_users }}</strong><small>Accounts currently enabled</small></div>
+    <div class="stat-card"><span>Assessments</span><strong>{{ assessment_count }}</strong><small>{{ draft_count }} drafts awaiting review</small></div>
+    <div class="stat-card"><span>Students &amp; teachers</span><strong>{{ student_count + teacher_count }}</strong><small>{{ student_count }} students · {{ teacher_count }} teachers</small></div>
+  </div>
+
+  <div class="section-title">
+    <div><h2>Quick actions</h2><p>Choose an area to manage.</p></div>
+  </div>
+  <div class="dash-grid">
+    <a class="dash-card card-link" href="{{ url_for('dashboard.admin_users') }}">
+      <span class="admin-card-number"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
+      <h3>Accounts</h3>
+      <p>Find users, update account details and roles, or change account access.</p>
+      <span class="text-link">View accounts →</span>
+    </a>
+    <a class="dash-card card-link" href="{{ url_for('dashboard.admin_user_create') }}">
+      <span class="admin-card-number"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span>
+      <h3>Add a user</h3>
+      <p>Set up a student or teacher account with an initial password.</p>
+      <span class="text-link">Create account →</span>
+    </a>
+    <a class="dash-card card-link" href="{{ url_for('quiz.manage') }}">
+      <span class="admin-card-number"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span>
+      <h3>Assessments</h3>
+      <p>Review questions, change publication status, or edit and remove a quiz.</p>
+      <span class="text-link">View assessments →</span>
+    </a>
+    <a class="dash-card card-link" href="{{ url_for('quiz.create') }}">
+      <span class="admin-card-number"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i></span>
+      <h3>New assessment</h3>
+      <p>Write questions and explanations, then save the quiz as a draft.</p>
+      <span class="text-link">Create assessment →</span>
+    </a>
+  </div>
+  <p class="admin-history-note">Deactivated accounts keep their existing quiz results and study documents.</p>
+</section>
+{% endblock %}

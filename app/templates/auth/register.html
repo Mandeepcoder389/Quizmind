@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block title %}Create Account · QuizMind{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-aside">
+    <img class="auth-logo-full" src="{{ url_for('static', filename='img/quizmind-logo.png') }}" alt="QuizMind — Think · Quiz · Learn">
+    <div class="eyebrow">REGISTRATION</div>
+    <h1>Create a student or teacher account.</h1>
+    <p>Register with your institutional details to access course documents, quizzes, and grading reports.</p>
+    <div class="auth-feature-list">
+      <div class="auth-feature-item">
+        <strong>Personal PDF Library</strong>
+        <small>Upload lecture notes and look up concepts with page references.</small>
+      </div>
+      <div class="auth-feature-item">
+        <strong>Proctored Assessments</strong>
+        <small>Fullscreen exam mode with webcam check and warning limits.</small>
+      </div>
+      <div class="auth-feature-item">
+        <strong>Answer Breakdown &amp; Feedback</strong>
+        <small>View question-by-question results and direct teacher comments.</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-heading">
+      <h2>Create an account</h2>
+      <p>Complete your profile and credentials to register.</p>
+    </div>
+
+    <form
+      method="post"
+      class="auth-form"
+      data-pw-guard
+      data-otp-form="register"
+      data-otp-required="{{ 'true' if otp_required else 'false' }}"
+      data-otp-send-url="{{ url_for('auth.send_otp') }}"
+      data-otp-verify-url="{{ url_for('auth.verify_otp') }}"
+      data-otp-verified-email="{{ verified_email or '' }}"
+      novalidate
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="auth-row-2">
+        <div class="auth-field">
+          <label for="reg-name">Full name <span class="req-star" aria-hidden="true">*</span></label>
+          <input id="reg-name" type="text" name="full_name" placeholder="Full name" value="{{ form_values.full_name if form_values else '' }}" required minlength="2" maxlength="120" autocomplete="name">
+        </div>
+
+        <div class="auth-field">
+          <label for="reg-role">Account type <span class="req-star" aria-hidden="true">*</span></label>
+          {% set selected_role = (form_values.role if form_values else 'student') %}
+          <select id="reg-role" name="role" required data-otp-role>
+            <option value="student" {% if selected_role == 'student' %}selected{% endif %}>Student</option>
+            <option value="teacher" {% if selected_role == 'teacher' %}selected{% endif %}>Teacher</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="reg-email">Email address <span class="req-star" aria-hidden="true">*</span></label>
+        <div class="email-verify-row">
+          <input id="reg-email" type="email" name="email" placeholder="name@institution.edu" value="{{ form_values.email if form_values else '' }}" required autocomplete="email" data-otp-email>
+          {% if otp_required %}
+          <button type="button" class="otp-trigger-btn" data-otp-send>Verify email</button>
+          {% endif %}
+        </div>
+
+        {% if otp_required %}
+        <div class="otp-role-hint" data-otp-role-hint hidden></div>
+
+        <div class="otp-panel" data-otp-panel hidden>
+          <div class="otp-panel-head">
+            <strong>Email verification</strong>
+          </div>
+          <p class="otp-panel-sub" data-otp-sub>Enter the 6-digit verification code sent to your email.</p>
+          <div class="otp-digits-row" role="group" aria-label="6-digit verification code">
+            {% for i in range(6) %}
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="Digit {{ i + 1 }}" data-otp-digit>
+            {% endfor %}
+          </div>
+          <div class="otp-panel-actions">
+            <button type="button" class="otp-verify-btn" data-otp-verify>Verify code</button>
+            <button type="button" class="otp-resend-btn" data-otp-resend>Resend code</button>
+          </div>
+          <div class="otp-feedback" data-otp-feedback hidden aria-live="polite"></div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="auth-row-2">
+        <div class="auth-field">
+          <label for="reg-phone">Phone number <span class="req-star" aria-hidden="true">*</span></label>
+          <input id="reg-phone" type="tel" name="phone" placeholder="+91 98765 43210" value="{{ form_values.phone if form_values else '' }}" required minlength="7" maxlength="30" autocomplete="tel">
+        </div>
+
+        <div class="auth-field">
+          <label for="reg-academic-id"><span data-academic-id-label>{{ 'Staff ID' if selected_role == 'teacher' else 'Student ID' }}</span> <span class="opt-tag">(Optional)</span></label>
+          <input id="reg-academic-id" type="text" name="academic_id" placeholder="{{ 'e.g. FAC-2026-12' if selected_role == 'teacher' else 'e.g. STU-2026-041' }}" value="{{ form_values.academic_id if form_values else '' }}" maxlength="60">
+        </div>
+      </div>
+
+      <div class="auth-row-2">
+        <div class="auth-field">
+          <label for="reg-institution">Institution / School <span class="req-star" aria-hidden="true">*</span></label>
+          <input id="reg-institution" type="text" name="institution" placeholder="University or school" value="{{ form_values.institution if form_values else '' }}" required minlength="2" maxlength="150" autocomplete="organization">
+        </div>
+
+        <div class="auth-field">
+          <label for="reg-department">Department / Stream <span class="req-star" aria-hidden="true">*</span></label>
+          <input id="reg-department" type="text" name="department" placeholder="e.g. Computer Science" value="{{ form_values.department if form_values else '' }}" required minlength="2" maxlength="120">
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="reg-password">Password <span class="req-star" aria-hidden="true">*</span></label>
+        <div class="pw-input-wrap">
+          <input id="reg-password" type="password" name="password" placeholder="Create a strong password" required minlength="8" maxlength="128" autocomplete="new-password" data-pw-input>
+          <button type="button" class="pw-toggle-btn" data-pw-toggle="reg-password" aria-label="Show password" aria-pressed="false"></button>
+        </div>
+
+        <div class="pw-strength-box" aria-live="polite">
+          <div class="pw-strength-head">
+            <span>Password requirements</span>
+            <span class="pw-strength-label" data-pw-strength-label></span>
+          </div>
+          <div class="pw-strength-track" aria-hidden="true">
+            <div class="pw-strength-fill" data-pw-strength-fill></div>
+          </div>
+          <ul class="pw-rules-grid">
+            <li class="pw-rule-item" data-pw-rule="len">
+              <span class="pw-rule-dot" aria-hidden="true">•</span>
+              <span>At least 8 characters</span>
+            </li>
+            <li class="pw-rule-item" data-pw-rule="upper">
+              <span class="pw-rule-dot" aria-hidden="true">•</span>
+              <span>One capital letter (A–Z)</span>
+            </li>
+            <li class="pw-rule-item" data-pw-rule="num">
+              <span class="pw-rule-dot" aria-hidden="true">•</span>
+              <span>One number (0–9)</span>
+            </li>
+            <li class="pw-rule-item" data-pw-rule="special">
+              <span class="pw-rule-dot" aria-hidden="true">•</span>
+              <span>One special character (!@#$%)</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="reg-confirm">Confirm password <span class="req-star" aria-hidden="true">*</span></label>
+        <div class="pw-input-wrap">
+          <input id="reg-confirm" type="password" name="confirm_password" placeholder="Re-enter password" required minlength="8" maxlength="128" autocomplete="new-password" data-pw-confirm>
+          <button type="button" class="pw-toggle-btn" data-pw-toggle="reg-confirm" aria-label="Show password" aria-pressed="false"></button>
+        </div>
+        <div class="pw-match-note" data-pw-match aria-live="polite"></div>
+      </div>
+
+      <div class="pw-error-banner" data-pw-error hidden role="alert"></div>
+
+      <button class="btn auth-submit-btn" type="submit" data-pw-submit>Create account</button>
+    </form>
+
+    <p class="auth-bottom">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts_extra %}
+<script src="{{ url_for('static', filename='js/password_guard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/email_otp.js') }}"></script>
+{% endblock %}

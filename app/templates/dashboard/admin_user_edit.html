@@ -1,0 +1,72 @@
+{% extends 'admin_base.html' %}
+{% block title %}Edit account · QuizMind{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('dashboard.admin') }}">Administration</a> / <a href="{{ url_for('dashboard.admin_users') }}">Accounts</a> / Edit{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+{% block content %}
+<section class="page-shell narrow">
+  <a class="back-link" href="{{ url_for('dashboard.admin_users') }}">← Back to accounts</a>
+  <div class="page-heading compact">
+    <div><div class="eyebrow">ACCOUNT MANAGEMENT</div><h1>Edit account</h1><p>Update account identity, workspace role, or reset password. Current access: {{ 'Active' if user.is_active else 'Deactivated' }}.</p></div>
+  </div>
+  <form method="post" class="form-panel" data-pw-guard data-pw-optional="true" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-section">
+      <h2>Account details</h2>
+      <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" required minlength="2" maxlength="120" value="{{ form_values.full_name }}"></div>
+      <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" required maxlength="255" value="{{ form_values.email }}"></div>
+      <div class="field">
+        <label for="role">Workspace role</label>
+        <select id="role" name="role" required>
+          {% for role in ['student', 'teacher', 'admin'] %}<option value="{{ role }}" {% if form_values.role == role %}selected{% endif %}>{{ role|title }}</option>{% endfor %}
+        </select>
+        {% if user.id == current_user.id %}<small class="muted">Your administrator role cannot be changed here.</small>{% endif %}
+      </div>
+      <div class="form-notice" role="note">Role changes take effect on the account’s next request. Deactivating an account preserves its assessments, results, and study documents.</div>
+    </div>
+
+    <div class="form-section">
+      <h2>Reset password <span class="optional">(optional)</span></h2>
+      <p class="muted">Leave blank to keep the existing password. If setting a new password, all 4 complexity rules apply.</p>
+      <div class="field">
+        <label for="edit-password">New password</label>
+        <div class="pw-input-wrap">
+          <input id="edit-password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Leave blank to keep current password" data-pw-input>
+          <button type="button" class="pw-toggle-btn" data-pw-toggle="edit-password" aria-label="Show password" aria-pressed="false"></button>
+        </div>
+        <div class="pw-strength-box" aria-live="polite">
+          <div class="pw-strength-head">
+            <span>Password requirements</span>
+            <span class="pw-strength-label" data-pw-strength-label></span>
+          </div>
+          <div class="pw-strength-track" aria-hidden="true">
+            <div class="pw-strength-fill" data-pw-strength-fill></div>
+          </div>
+          <ul class="pw-rules-grid">
+            <li class="pw-rule-item" data-pw-rule="len"><span class="pw-rule-dot" aria-hidden="true">•</span><span>At least 8 characters</span></li>
+            <li class="pw-rule-item" data-pw-rule="upper"><span class="pw-rule-dot" aria-hidden="true">•</span><span>One capital letter (A–Z)</span></li>
+            <li class="pw-rule-item" data-pw-rule="num"><span class="pw-rule-dot" aria-hidden="true">•</span><span>One number (0–9)</span></li>
+            <li class="pw-rule-item" data-pw-rule="special"><span class="pw-rule-dot" aria-hidden="true">•</span><span>One special character (!@#$%)</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="edit-confirm">Confirm new password</label>
+        <div class="pw-input-wrap">
+          <input id="edit-confirm" name="confirm_password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Re-enter new password" data-pw-confirm>
+          <button type="button" class="pw-toggle-btn" data-pw-toggle="edit-confirm" aria-label="Show password" aria-pressed="false"></button>
+        </div>
+        <div class="pw-match-note" data-pw-match aria-live="polite"></div>
+      </div>
+      <div class="pw-error-banner" data-pw-error hidden role="alert"></div>
+    </div>
+
+    <div class="form-actions"><a class="btn btn-outline" href="{{ url_for('dashboard.admin_users') }}">Cancel</a><button class="btn" type="submit" data-pw-submit>Save account</button></div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts_extra %}
+<script src="{{ url_for('static', filename='js/password_guard.js') }}"></script>
+{% endblock %}

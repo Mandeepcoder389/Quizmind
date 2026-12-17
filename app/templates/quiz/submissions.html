@@ -1,0 +1,179 @@
+{% extends 'admin_base.html' if current_user.role == 'admin' else 'base.html' %}
+{% block title %}All Submissions &amp; Reviews · QuizMind{% endblock %}
+{% block breadcrumb %}All submissions{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css') }}">
+{% endblock %}
+{% block content %}
+<section class="page-shell">
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">SUBMISSIONS &amp; FEEDBACK</div>
+      <h1>All student submissions</h1>
+      <p>Inspect answers, write personalized student feedback, and audit CameraSecure logs across every assessment.</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <a class="btn btn-outline btn-small" href="{{ url_for('quiz.manage') }}">Manage assessments</a>
+      <a class="btn btn-small" href="{{ url_for('dashboard.home') }}">Dashboard</a>
+    </div>
+  </div>
+
+  <div class="stats-grid report-stats" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+    <div class="stat-card"><span>Total submissions</span><strong>{{ total_count }}</strong><small>Across {{ quizzes|length }} assessments</small></div>
+    <div class="stat-card"><span>Pending review</span><strong>{{ pending_count }}</strong><small>Awaiting teacher feedback</small></div>
+    <div class="stat-card"><span>Reviewed</span><strong>{{ reviewed_count }}</strong><small>Feedback sent to students</small></div>
+    <div class="stat-card">
+      <span>CameraSecure flags</span>
+      <strong style="color:{{ '#b53d37' if flagged_count else '#16845b' }};">{{ flagged_count }}</strong>
+      <small>High-risk or auto-submitted</small>
+    </div>
+  </div>
+
+  <form method="get" class="admin-filter-bar">
+    <label class="assessment-search" for="subSearch">
+      <span aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
+      <input id="subSearch" type="search" name="q" value="{{ search_q }}" maxlength="100" placeholder="Search student, email, or assessment...">
+    </label>
+    <label class="assessment-filter-select" for="subQuiz">
+      <span>Assessment</span>
+      <select id="subQuiz" name="quiz_id">
+        <option value="">All assessments</option>
+        {% for q in quizzes %}
+        <option value="{{ q.id }}" {% if selected_quiz_id == q.id %}selected{% endif %}>{{ q.title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="assessment-filter-select" for="subReview">
+      <span>Feedback status</span>
+      <select id="subReview" name="review">
+        <option value="">All reviews</option>
+        <option value="pending" {% if review_filter == 'pending' %}selected{% endif %}>Pending review</option>
+        <option value="reviewed" {% if review_filter == 'reviewed' %}selected{% endif %}>Reviewed / Feedback sent</option>
+      </select>
+    </label>
+    <button class="btn" type="submit">Apply filters</button>
+    {% if search_q or selected_quiz_id or review_filter or risk_filter %}
+    <a class="assessment-clear-link" href="{{ url_for('quiz.submissions') }}">Clear</a>
+    {% endif %}
+  </form>
+
+  {% if attempts %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Assessment</th>
+          <th>Score</th>
+          <th>CameraSecure</th>
+          <th>Review status</th>
+          <th>Submitted</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in attempts %}
+        {% set ps = proctor_summaries.get(a.id) %}
+        {% set pct = (a.score / (a.total_questions or 1) * 100)|round|int %}
+        {% set has_feedback = (a.teacher_feedback and a.teacher_feedback|trim) or (a.review_status and a.review_status != 'pending') %}
+        <tr>
+          <td>
+            <strong>{{ a.student.full_name }}</strong>
+            <div class="muted" style="font-size:11px;margin-top:2px;">{{ a.student.email }}</div>
+          </td>
+          <td>
+            <strong>{{ a.quiz.title }}</strong>
+            <div class="muted" style="font-size:11px;margin-top:2px;">{{ a.quiz.subject }}</div>
+          </td>
+          <td><strong>{{ a.score }}/{{ a.total_questions }}</strong> <span class="muted">({{ pct }}%)</span></td>
+          <td>
+            {% if ps and ps.has_session %}
+            <span class="cs-pill {{ ps.risk_level }}">{{ ps.trust_score }}%</span>
+            {% if ps.auto_submitted %}
+            <span class="cs-pill high" style="margin-left:4px;">Auto-Submitted</span>
+            {% endif %}
+            {% else %}
+            <span class="cs-pill unmonitored">Unmonitored</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if a.review_status == 'approved' %}
+            <span class="qm-rev-pill is-approved">Approved</span>
+            {% elif a.review_status == 'needs_attention' %}
+            <span class="qm-rev-pill is-attention">Needs Attention</span>
+            {% elif has_feedback %}
+            <span class="qm-rev-pill is-reviewed">Reviewed</span>
+            {% else %}
+            <span class="qm-rev-pill is-pending">Pending</span>
+            {% endif %}
+          </td>
+          <td>{{ a.submitted_at.strftime('%d %b %Y, %I:%M %p') if a.submitted_at else '—' }}</td>
+          <td>
+            <div class="qm-table-actions">
+              <a class="text-link" href="{{ url_for('quiz.attempt_review', attempt_id=a.id) }}">Review &amp; feedback →</a>
+              <a class="text-link" href="{{ url_for('quiz.proctor_report', attempt_id=a.id) }}">Proctor audit →</a>
+              <button
+                type="button"
+                class="qm-link-danger"
+                data-delete-action="{{ url_for('quiz.delete_attempt', attempt_id=a.id) }}"
+                data-delete-title="Delete student submission?"
+                data-delete-msg="Delete {{ a.student.full_name }}'s submission for '{{ a.quiz.title }}' ({{ a.score }}/{{ a.total_questions }})?"
+              >Delete</button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state compact-empty">
+    <h2>No matching submissions</h2>
+    <p>Try clearing your filters or check back once students submit an assessment.</p>
+    <a class="btn btn-outline" href="{{ url_for('quiz.submissions') }}">Show all submissions</a>
+  </div>
+  {% endif %}
+</section>
+
+<div class="cs-modal-backdrop" id="qm-delete-modal" role="dialog" aria-modal="true" aria-labelledby="qm-delete-title">
+  <div class="cs-modal">
+    <h3 id="qm-delete-title">Delete student submission?</h3>
+    <p id="qm-delete-msg"></p>
+    <form method="post" id="qm-delete-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('quiz.submissions') }}">
+      <div class="cs-modal-actions">
+        <button type="button" class="btn btn-outline btn-small" id="qm-delete-cancel">Cancel</button>
+        <button type="submit" class="btn btn-small btn-danger">Delete submission</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const modal = document.getElementById('qm-delete-modal');
+  const form = document.getElementById('qm-delete-form');
+  const titleEl = document.getElementById('qm-delete-title');
+  const msgEl = document.getElementById('qm-delete-msg');
+  const cancelBtn = document.getElementById('qm-delete-cancel');
+
+  document.querySelectorAll('[data-delete-action]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!modal || !form) return;
+      form.action = btn.getAttribute('data-delete-action');
+      if (titleEl) titleEl.textContent = btn.getAttribute('data-delete-title') || 'Delete student submission?';
+      if (msgEl) msgEl.textContent = btn.getAttribute('data-delete-msg') || '';
+      modal.classList.add('open');
+    });
+  });
+
+  if (cancelBtn && modal) {
+    cancelBtn.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+  }
+});
+</script>
+{% endblock %}
