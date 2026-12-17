@@ -12,5 +12,6 @@ vector_store/*
 proctor_evidence/*
 !proctor_evidence/.gitkeep
 sample_documents/
+scripts/
 *.md
 app.zip

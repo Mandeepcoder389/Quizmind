@@ -2,7 +2,7 @@ import os
 import re
 import secrets
 from functools import wraps
-from flask import Blueprint, abort, current_app, flash, redirect, request, send_from_directory, url_for, render_template
+from flask import Blueprint, Response, abort, current_app, flash, redirect, request, send_from_directory, url_for, render_template
 from flask_login import login_required, current_user
 from sqlalchemy import func, or_
 from sqlalchemy.orm import joinedload
@@ -341,7 +341,20 @@ def avatar_file(filename):
     safe_name = os.path.basename(filename)
     if not safe_name or safe_name != filename:
         abort(404)
-    return send_from_directory(_avatar_dir(), safe_name)
+    file_path = os.path.join(_avatar_dir(), safe_name)
+    if os.path.isfile(file_path):
+        return send_from_directory(_avatar_dir(), safe_name)
+    owner = User.query.filter_by(avatar_filename=safe_name).first()
+    raw_initial = (owner.full_name[:1].upper() if owner and owner.full_name else 'Q')
+    safe_initial = raw_initial if re.fullmatch(r'[A-Z0-9]', raw_initial) else 'Q'
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">'
+        '<rect width="80" height="80" fill="#eef2ff"/>'
+        '<text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" '
+        'font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#3157d5">'
+        f'{safe_initial}</text></svg>'
+    )
+    return Response(svg, mimetype='image/svg+xml', headers={'Cache-Control': 'no-store'})
 
 
 @dashboard_bp.get('/profile')

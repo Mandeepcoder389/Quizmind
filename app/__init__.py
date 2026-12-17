@@ -50,7 +50,7 @@ def create_app(config_class=Config):
             ensure_proctor_tables()
             ensure_otp_table()
         except Exception:
-            app.logger.exception("Startup database schema check failed")
+            pass
     @app.before_request
     def enforce_profile_setup():
         if not current_user.is_authenticated or not current_user.needs_profile_setup:
@@ -97,6 +97,22 @@ def create_app(config_class=Config):
             }), 403
         flash(setup_msg, "info")
         return redirect(url_for("dashboard.profile_edit"))
+
+    @app.after_request
+    def apply_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(), geolocation=()")
+        return response
+
+    @app.get("/robots.txt")
+    def robots_txt():
+        return (
+            "User-agent: *\nDisallow: /auth/\nDisallow: /dashboard/\nDisallow: /quizzes/attempt/\n",
+            200,
+            {"Content-Type": "text/plain; charset=utf-8"},
+        )
 
     @app.errorhandler(404)
     def not_found(error): return render_template("errors/404.html"), 404
