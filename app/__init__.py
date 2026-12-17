@@ -98,6 +98,18 @@ def create_app(config_class=Config):
         flash(setup_msg, "info")
         return redirect(url_for("dashboard.profile_edit"))
 
+    @app.context_processor
+    def inject_session_guard():
+        from flask import session as flask_session
+        if not current_user.is_authenticated:
+            return {}
+        tab_token = flask_session.get("qm_tab_token", "")
+        bootstrap = bool(flask_session.pop("qm_tab_bootstrap", False))
+        return {
+            "qm_auth_nonce": tab_token,
+            "qm_auth_bootstrap": bootstrap,
+        }
+
     @app.after_request
     def apply_security_headers(response):
         response.headers.setdefault("X-Content-Type-Options", "nosniff")

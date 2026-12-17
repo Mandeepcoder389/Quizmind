@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
   {% block head_extra %}{% endblock %}
 </head>
-<body class="admin-body">
+<body class="admin-body" data-qm-authenticated="1" data-qm-auth-nonce="{{ qm_auth_nonce|default('') }}" data-qm-auth-bootstrap="{{ '1' if qm_auth_bootstrap else '0' }}" data-qm-auto-logout-url="{{ url_for('auth.auto_logout') }}" data-qm-login-url="{{ url_for('auth.login') }}" data-qm-csrf="{{ csrf_token() }}">
   <div class="admin-shell">
     <aside class="admin-sidebar" aria-label="Administration navigation">
       <a class="admin-brand" href="{{ url_for('dashboard.admin') }}">
@@ -62,6 +62,7 @@
   </div>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
   <script src="{{ url_for('static', filename='js/workspace.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/session_guard.js') }}"></script>
   {% block scripts_extra %}{% endblock %}
 </body>
 </html>

@@ -65,6 +65,20 @@
 
     <div class="form-actions"><a class="btn btn-outline" href="{{ url_for('dashboard.admin_users') }}">Cancel</a><button class="btn" type="submit" data-pw-submit>Save account</button></div>
   </form>
+  {% if user.id != current_user.id %}
+  <div class="form-panel" style="margin-top:20px;border-color:#fecaca;background:#fffafa;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 4px;font-size:15px;color:#991b1b;">Delete account permanently</h2>
+        <p class="muted" style="margin:0;font-size:12.5px;">Removes this user along with any quizzes, attempts, and documents they own.</p>
+      </div>
+      <form method="post" action="{{ url_for('dashboard.admin_user_delete', user_id=user.id) }}" onsubmit="return confirm('Permanently delete {{ user.full_name|e }} ({{ user.email|e }})? This cannot be undone.');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-small btn-danger" type="submit">Delete account</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
 </section>
 {% endblock %}
 {% block scripts_extra %}

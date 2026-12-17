@@ -1,12 +1,13 @@
 import os
 import re
 import secrets
+import shutil
 from functools import wraps
 from flask import Blueprint, Response, abort, current_app, flash, redirect, request, send_from_directory, url_for, render_template
 from flask_login import login_required, current_user
 from sqlalchemy import func, or_
 from sqlalchemy.orm import joinedload
-from app.models import User, Quiz, Attempt
+from app.models import Attempt, EmailOTP, Quiz, StudyDocument, User
 from app.models.user import validate_password_strength
 from app.extensions import db
 
@@ -285,6 +286,7 @@ def admin_user_edit(user_id):
             db.session.commit()
             flash('Account details updated.', 'success')
             return redirect(url_for('dashboard.admin_users'))
+
     return render_template(
         'dashboard/admin_user_edit.html',
         user=user,
@@ -494,4 +496,56 @@ def admin_user_toggle_status(user_id):
             f'Account {"activated" if user.is_active else "deactivated"}. Existing learning history was preserved.',
             'success',
         )
+    return redirect(url_for('dashboard.admin_users'))
+
+
+@dashboard_bp.post('/admin/users/<int:user_id>/delete')
+@role_required('admin')
+def admin_user_delete(user_id):
+    user = db.session.get(User, user_id)
+    if not user:
+        abort(404)
+    if user.id == current_user.id:
+        flash('You cannot delete your own active administrator account.', 'error')
+        return redirect(url_for('dashboard.admin_users'))
+
+    evidence_root = current_app.config.get('PROCTOR_EVIDENCE_FOLDER', '')
+    upload_root = current_app.config.get('UPLOAD_FOLDER', '')
+    vector_root = current_app.config.get('VECTOR_STORE_FOLDER', '')
+
+    # Detach reviewer references on other teachers' quiz attempts before deleting this user.
+    Attempt.query.filter_by(reviewed_by=user.id).update({'reviewed_by': None}, synchronize_session=False)
+
+    # Remove attempts submitted by this user (cascades answers & proctoring records).
+    for attempt in Attempt.query.filter_by(student_id=user.id).all():
+        if evidence_root:
+            shutil.rmtree(os.path.join(evidence_root, f'attempt_{attempt.id}'), ignore_errors=True)
+        db.session.delete(attempt)
+
+    # Remove quizzes authored by this user along with their attempts and evidence folders.
+    for quiz in Quiz.query.filter_by(created_by=user.id).all():
+        for quiz_attempt in list(quiz.attempts):
+            if evidence_root:
+                shutil.rmtree(os.path.join(evidence_root, f'attempt_{quiz_attempt.id}'), ignore_errors=True)
+        db.session.delete(quiz)
+
+    # Remove study documents owned by this user and clean up uploaded files / vector directories.
+    for doc in StudyDocument.query.filter_by(owner_id=user.id).all():
+        if upload_root and doc.stored_filename:
+            pdf_path = os.path.join(upload_root, os.path.basename(doc.stored_filename))
+            if os.path.isfile(pdf_path):
+                try:
+                    os.remove(pdf_path)
+                except OSError:
+                    pass
+        if vector_root:
+            shutil.rmtree(os.path.join(vector_root, 'chroma', str(doc.id)), ignore_errors=True)
+        db.session.delete(doc)
+
+    EmailOTP.query.filter(func.lower(EmailOTP.email) == user.email.lower()).delete(synchronize_session=False)
+    _remove_avatar_file(user.avatar_filename)
+    deleted_label = f'{user.full_name} ({user.email})'
+    db.session.delete(user)
+    db.session.commit()
+    flash(f'Account {deleted_label} and all associated records were deleted permanently.', 'success')
     return redirect(url_for('dashboard.admin_users'))

@@ -252,7 +252,10 @@ def login():
                 flash("Could not send verification email. Check SMTP configuration and try again.", "error")
         else:
             clear_session_email_verified("login")
-            login_user(user, remember=remember)
+            session.permanent = False
+            session["qm_tab_token"] = secrets.token_hex(16)
+            session["qm_tab_bootstrap"] = True
+            login_user(user, remember=False)
             next_url = request.args.get("next", "")
             if next_url and urlparse(next_url).netloc == "":
                 return redirect(next_url)
@@ -370,7 +373,10 @@ def google_callback():
         flash("This account has been deactivated. Contact an administrator.", "error")
         return redirect(url_for("auth.login"))
 
-    login_user(user)
+    session.permanent = False
+    session["qm_tab_token"] = secrets.token_hex(16)
+    session["qm_tab_bootstrap"] = True
+    login_user(user, remember=False)
     next_url = session.pop("google_oauth_next", "")
     if user.needs_profile_setup:
         flash("Signed in with Google. Complete your profile setup before taking quizzes or uploading files.", "info")
@@ -384,5 +390,13 @@ def google_callback():
 @auth_bp.post("/logout")
 def logout():
     logout_user()
+    session.clear()
     flash("You have been signed out.", "success")
     return redirect(url_for("main.index"))
+
+
+@auth_bp.post("/auto-logout")
+def auto_logout():
+    logout_user()
+    session.clear()
+    return jsonify({"ok": True, "redirect": url_for("auth.login")})

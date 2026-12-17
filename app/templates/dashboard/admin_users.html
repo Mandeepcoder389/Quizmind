@@ -32,7 +32,7 @@
   </form>
 
   <div class="admin-list-heading">
-    <div><strong>{{ users|length }} account{{ '' if users|length == 1 else 's' }}</strong><span>Accounts are never permanently deleted from this screen.</span></div>
+    <div><strong>{{ users|length }} account{{ '' if users|length == 1 else 's' }}</strong><span>Edit details, manage access, or permanently remove accounts.</span></div>
     <a class="btn btn-small" href="{{ url_for('dashboard.admin_user_create') }}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Create account</a>
   </div>
   {% if users %}
@@ -52,7 +52,11 @@
         {% else %}
         <form method="post" action="{{ url_for('dashboard.admin_user_toggle_status', user_id=user.id) }}" onsubmit="return confirm('{{ 'Reactivate' if not user.is_active else 'Deactivate' }} this account? Existing learning history will be preserved.');">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button class="btn btn-small {{ 'btn-danger' if user.is_active else 'btn-outline' }}" type="submit">{{ 'Deactivate' if user.is_active else 'Reactivate' }}</button>
+          <button class="btn btn-small {{ 'btn-outline' if user.is_active else 'btn-outline' }}" type="submit">{{ 'Deactivate' if user.is_active else 'Reactivate' }}</button>
+        </form>
+        <form method="post" action="{{ url_for('dashboard.admin_user_delete', user_id=user.id) }}" onsubmit="return confirm('Permanently delete {{ user.full_name|e }} ({{ user.email|e }}) and all of their quizzes, attempts, and documents? This cannot be undone.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-small btn-danger" type="submit">Delete</button>
         </form>
         {% endif %}
       </div>
