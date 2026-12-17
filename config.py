@@ -1,5 +1,43 @@
 import os
-from urllib.parse import quote_plus
+from urllib.parse import parse_qsl, quote_plus, urlencode, urlsplit, urlunsplit
+
+
+def _resolve_database_uri() -> str:
+    raw_url = (
+        os.getenv("DATABASE_URL")
+        or os.getenv("POSTGRES_URL")
+        or os.getenv("POSTGRES_PRISMA_URL")
+        or ""
+    ).strip()
+    if raw_url:
+        if raw_url.startswith("postgres://"):
+            raw_url = "postgresql+psycopg://" + raw_url[len("postgres://") :]
+        elif raw_url.startswith("postgresql://"):
+            raw_url = "postgresql+psycopg://" + raw_url[len("postgresql://") :]
+        elif raw_url.startswith("mysql://"):
+            raw_url = "mysql+pymysql://" + raw_url[len("mysql://") :]
+        parts = urlsplit(raw_url)
+        filtered = [
+            (k, v)
+            for k, v in parse_qsl(parts.query, keep_blank_values=True)
+            if k.lower() not in {"pgbouncer", "connection_limit", "pool_timeout"}
+        ]
+        return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(filtered), parts.fragment))
+
+    db_host = os.getenv("DB_HOST", "127.0.0.1")
+    db_port = os.getenv("DB_PORT", "3306")
+    db_name = os.getenv("DB_NAME", "quizmind_ai")
+    db_user = os.getenv("DB_USER", "root")
+    db_password = os.getenv("DB_PASSWORD", "")
+    return (
+        f"mysql+pymysql://{quote_plus(db_user)}:{quote_plus(db_password)}@"
+        f"{db_host}:{db_port}/{db_name}?charset=utf8mb4"
+    )
+
+
+_IS_VERCEL = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
+_DEFAULT_DATA_ROOT = "/tmp/quizmind" if _IS_VERCEL else os.path.dirname(__file__)
+
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-this-secret")
@@ -8,10 +46,7 @@ class Config:
     DB_NAME = os.getenv("DB_NAME", "quizmind_ai")
     DB_USER = os.getenv("DB_USER", "root")
     DB_PASSWORD = os.getenv("DB_PASSWORD", "")
-    SQLALCHEMY_DATABASE_URI = (
-        f"mysql+pymysql://{quote_plus(DB_USER)}:{quote_plus(DB_PASSWORD)}@"
-        f"{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4"
-    )
+    SQLALCHEMY_DATABASE_URI = _resolve_database_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 280}
     AI_PROVIDER = os.getenv("AI_PROVIDER", "gemini").strip().lower()
@@ -21,19 +56,19 @@ class Config:
     OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1")
     DEBUG = os.getenv("FLASK_DEBUG", "false").lower() == "true"
     MAX_CONTENT_LENGTH = 20 * 1024 * 1024
-    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", os.path.join(os.path.dirname(__file__), "uploads"))
+    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", os.path.join(_DEFAULT_DATA_ROOT, "uploads"))
     AI_TIMEOUT = int(os.getenv("AI_TIMEOUT", "90"))
     AI_WORKFLOW_MAX_ATTEMPTS = int(os.getenv("AI_WORKFLOW_MAX_ATTEMPTS", "2"))
     OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
     GEMINI_EMBED_MODEL = os.getenv("GEMINI_EMBED_MODEL", "models/gemini-embedding-001")
     DOCUMENT_CHUNK_SIZE = int(os.getenv("DOCUMENT_CHUNK_SIZE", "1200"))
     DOCUMENT_CHUNK_OVERLAP = int(os.getenv("DOCUMENT_CHUNK_OVERLAP", "180"))
-    VECTOR_STORE_FOLDER = os.getenv("VECTOR_STORE_FOLDER", os.path.join(os.path.dirname(__file__), "vector_store"))
+    VECTOR_STORE_FOLDER = os.getenv("VECTOR_STORE_FOLDER", os.path.join(_DEFAULT_DATA_ROOT, "vector_store"))
     PROCTOR_ENABLED = os.getenv("PROCTOR_ENABLED", "true").lower() == "true"
     PROCTOR_SAMPLE_INTERVAL_MS = int(os.getenv("PROCTOR_SAMPLE_INTERVAL_MS", "1500"))
     PROCTOR_EVIDENCE_FOLDER = os.getenv(
         "PROCTOR_EVIDENCE_FOLDER",
-        os.path.join(os.path.dirname(__file__), "proctor_evidence"),
+        os.path.join(_DEFAULT_DATA_ROOT, "proctor_evidence"),
     )
     PROCTOR_DEFAULT_MAX_VIOLATIONS = int(os.getenv("PROCTOR_DEFAULT_MAX_VIOLATIONS", "3"))
     PROCTOR_DEFAULT_STRICT_MODE = os.getenv("PROCTOR_DEFAULT_STRICT_MODE", "true").lower() == "true"

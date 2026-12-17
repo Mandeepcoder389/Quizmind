@@ -1,11 +1,13 @@
 from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
+from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config
 from app.extensions import db, migrate, login_manager, csrf
 
 def create_app(config_class=Config):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_class)
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
     app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", REMEMBER_COOKIE_HTTPONLY=True, WTF_CSRF_TIME_LIMIT=3600)
     db.init_app(app); migrate.init_app(app, db); login_manager.init_app(app); csrf.init_app(app)
     import os
@@ -36,10 +38,13 @@ def create_app(config_class=Config):
     register_cli(app)
     with app.app_context():
         try:
+            from sqlalchemy import inspect
             from app.models.user import ensure_user_profile_columns
             from app.models.quiz import ensure_attempt_review_columns
             from app.services.proctoring import ensure_proctor_tables
             from app.services.email_otp import ensure_otp_table
+            if not app.config.get("TESTING") and not inspect(db.engine).has_table("users"):
+                db.create_all()
             ensure_user_profile_columns()
             ensure_attempt_review_columns()
             ensure_proctor_tables()
