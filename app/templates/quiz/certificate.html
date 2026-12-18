@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Certificate · {{ cert.quiz.title }} · QuizMind{% endblock %}
+{% block breadcrumb %}Certificate · {{ cert.cert_code }}{% endblock %}
+{% block head_extra %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400;1,600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css', v=asset_v) }}">
+{% endblock %}
+{% block content %}
+<section class="page-shell qm-cert-page">
+  <div class="qm-cert-toolbar no-print">
+    <div>
+      <a class="text-link" href="{{ url_for('quiz.result', attempt_id=cert.attempt.id) if current_user.id == cert.student.id else url_for('quiz.attempt_review', attempt_id=cert.attempt.id) }}">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to assessment record
+      </a>
+    </div>
+    <div class="qm-cert-toolbar-actions">
+      <button type="button" class="btn btn-outline btn-small" id="copyVerifyBtn" data-copy-url="{{ cert.verify_url }}">
+        <i class="fa-regular fa-copy" aria-hidden="true"></i> <span>Copy verification link</span>
+      </button>
+      <a class="btn btn-small" id="savePdfBtn" href="{{ url_for('quiz.certificate_pdf', attempt_id=cert.attempt.id) }}" download="QuizMind-Certificate-{{ cert.cert_code }}.pdf">
+        <i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Save PDF
+      </a>
+    </div>
+  </div>
+
+  <article class="qm-certificate-sheet" aria-label="Official Certificate of Achievement">
+    <div class="qm-cert-outer-border">
+      <div class="qm-cert-inner-border">
+        <header class="qm-cert-header">
+          <div class="qm-cert-brand">
+            <img class="qm-cert-mark" src="{{ url_for('static', filename='img/quizmind-mark.png') }}" alt="Quizmind emblem">
+            <div>
+              <img class="qm-cert-wordmark" src="{{ url_for('static', filename='img/quizmind-wordmark.png') }}" alt="Quizmind">
+              <small>ACADEMIC ASSESSMENT RECORD</small>
+            </div>
+          </div>
+          <div class="qm-cert-doc-meta">
+            <span><i class="fa-solid fa-fingerprint" aria-hidden="true"></i> Certificate No.</span>
+            <strong>{{ cert.cert_code }}</strong>
+            <small><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Issued {{ cert.issued_at.strftime('%d %B %Y') }}</small>
+          </div>
+        </header>
+
+        <div class="qm-cert-body">
+          <div class="qm-cert-overline">CERTIFICATE OF ACHIEVEMENT</div>
+          <div class="qm-cert-divider" aria-hidden="true">
+            <span></span>
+            <i class="fa-solid fa-award"></i>
+            <span></span>
+          </div>
+          <p class="qm-cert-lead">This is to certify that</p>
+          <h1 class="qm-cert-recipient">{{ cert.student.full_name }}</h1>
+          <div class="qm-cert-name-underline" aria-hidden="true"></div>
+          <p class="qm-cert-statement">has successfully completed and passed the assessment</p>
+
+          <div class="qm-cert-course-band">
+            <h2 class="qm-cert-course">{{ cert.quiz.title }}</h2>
+            <p class="qm-cert-score-line">
+              <i class="fa-solid fa-book-open" aria-hidden="true"></i> {{ cert.quiz.subject }}
+              <span aria-hidden="true">·</span>
+              <i class="fa-solid fa-circle-check qm-cert-check-icon" aria-hidden="true"></i> Score: <strong>{{ cert.attempt.score }}/{{ cert.attempt.total_questions }} ({{ cert.pct }}%)</strong>
+            </p>
+          </div>
+        </div>
+
+        <footer class="qm-cert-footer">
+          <div class="qm-cert-sign-col">
+            <div class="qm-cert-sign-value">{{ cert.instructor.full_name if cert.instructor else 'QuizMind Faculty' }}</div>
+            <div class="qm-cert-sign-line"></div>
+            <span><i class="fa-solid fa-pen-nib" aria-hidden="true"></i> Assessment Instructor</span>
+            <small class="qm-cert-meta-date">QuizMind Assessment Board</small>
+          </div>
+
+          <div class="qm-cert-seal-col" aria-hidden="true">
+            <div class="qm-cert-stamp">
+              <div class="qm-cert-stamp-inner">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>QUIZMIND</span>
+                <strong>VERIFIED</strong>
+                <small>{{ cert.issued_at.strftime('%Y') }}</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="qm-cert-qr-col">
+            <div class="qm-cert-qr-box">
+              {{ cert.qr_svg|safe }}
+            </div>
+            <div class="qm-cert-qr-caption">
+              <strong><i class="fa-solid fa-qrcode" aria-hidden="true"></i> Verify Credential</strong>
+              <span>Scan QR or visit:</span>
+              <a href="{{ cert.verify_url }}" target="_blank" rel="noopener">{{ cert.cert_code }}</a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </article>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const copyBtn = document.getElementById('copyVerifyBtn');
+  if (!copyBtn) return;
+  copyBtn.addEventListener('click', async () => {
+    const url = copyBtn.getAttribute('data-copy-url') || '';
+    const label = copyBtn.querySelector('span');
+    try {
+      await navigator.clipboard.writeText(url);
+      if (label) label.textContent = 'Verification link copied';
+      setTimeout(() => {
+        if (label) label.textContent = 'Copy verification link';
+      }, 2200);
+    } catch (_) {
+      window.prompt('Copy verification link:', url);
+    }
+  });
+});
+</script>
+{% endblock %}

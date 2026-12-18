@@ -15,34 +15,6 @@
     </div>
   </header>
 
-  <section class="student-hero" aria-labelledby="student-hero-title">
-    <div class="student-hero-copy">
-      <span class="student-hero-label"><span></span> NEXT ASSESSMENT</span>
-      <h2 id="student-hero-title">{% if recommended_quiz %}{{ recommended_quiz.title }}{% else %}No quizzes published yet{% endif %}</h2>
-      {% if recommended_quiz %}
-        <p>{{ recommendation_reason }}</p>
-        <div class="student-recommendation">
-          <span class="student-recommendation-icon" aria-hidden="true"><i class="fa-solid fa-bullseye"></i></span>
-          <div>
-            <strong>{{ recommended_quiz.title }}</strong>
-            <span>{{ recommended_quiz.subject }} <i>·</i> {{ recommended_quiz.questions|length }} {{ 'question' if recommended_quiz.questions|length == 1 else 'questions' }} <i>·</i> {{ recommended_quiz.duration_minutes }} min</span>
-          </div>
-          <a href="{{ url_for('quiz.detail', quiz_id=recommended_quiz.id) }}" aria-label="View {{ recommended_quiz.title }}"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-        </div>
-        <a class="student-hero-link" href="{{ url_for('quiz.detail', quiz_id=recommended_quiz.id) }}">View suggested assessment <span aria-hidden="true">→</span></a>
-      {% else %}
-        <p>Your teachers have not published an assessment yet. Your study library and assistant are ready whenever you need them.</p>
-        <a class="student-hero-link" href="{{ url_for('study.documents') }}">Open your study library <span aria-hidden="true">→</span></a>
-      {% endif %}
-    </div>
-    <div class="student-hero-progress">
-      <div class="student-score-ring" style="--score: {{ average }}%;" role="img" aria-label="Average assessment score: {{ average }} percent">
-        <div><strong>{{ average }}%</strong><span>average score</span></div>
-      </div>
-      <p>{% if attempt_count %}Across {{ attempt_count }} completed {{ 'assessment' if attempt_count == 1 else 'assessments' }}{% else %}Complete an assessment to see your progress{% endif %}</p>
-    </div>
-  </section>
-
   <section class="student-stats" aria-label="Your learning statistics">
     <article class="student-stat-card">
       <span class="student-stat-icon stat-violet" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
@@ -157,7 +129,12 @@
               <span>{{ attempt.quiz.subject }} <i>·</i> {{ attempt.submitted_at.strftime('%d %b %Y') if attempt.submitted_at else 'Submitted' }}{% if attempt.teacher_feedback or attempt.review_status != 'pending' %} <i>·</i> Reviewed{% endif %}</span>
             </div>
             <div class="recent-assessment-score"><strong>{{ (attempt.score / attempt.total_questions * 100)|round|int }}%</strong><span>{{ attempt.score }}/{{ attempt.total_questions }} correct</span></div>
-            <a class="recent-review-link" href="{{ url_for('quiz.result', attempt_id=attempt.id) }}">Review <span aria-hidden="true">→</span></a>
+            <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+              {% if cert_eligible_ids and attempt.id in cert_eligible_ids %}
+              <a class="qm-cert-mini-link" href="{{ url_for('quiz.certificate', attempt_id=attempt.id) }}"><i class="fa-solid fa-award" aria-hidden="true"></i> Certificate</a>
+              {% endif %}
+              <a class="recent-review-link" href="{{ url_for('quiz.result', attempt_id=attempt.id) }}">Review <span aria-hidden="true">→</span></a>
+            </div>
           </article>
         {% endfor %}
       </div>

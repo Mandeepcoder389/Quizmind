@@ -12,8 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_v) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css', v=asset_v) }}">
   {% block head_extra %}{% endblock %}
 </head>
 <body class="{% if exam_focus_mode %}exam-focus-body{% elif current_user.is_authenticated %}workspace-body{% else %}public-body{% endif %}" {% if current_user.is_authenticated %}data-qm-authenticated="1" data-qm-auth-nonce="{{ qm_auth_nonce|default('') }}" data-qm-auth-bootstrap="{{ '1' if qm_auth_bootstrap else '0' }}" data-qm-auto-logout-url="{{ url_for('auth.auto_logout') }}" data-qm-login-url="{{ url_for('auth.login') }}" data-qm-csrf="{{ csrf_token() }}"{% endif %}>
@@ -72,7 +72,11 @@
   <div class="workspace-main">
     <header class="workspace-topbar">
       <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation" aria-controls="appSidebar" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
-      <div class="breadcrumb">Workspace <span>/</span> {% block breadcrumb %}Overview{% endblock %}</div>
+      <nav class="breadcrumb" aria-label="Workspace breadcrumb">
+        <span class="crumb-root"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Workspace</span>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <strong class="crumb-current">{% block breadcrumb %}Overview{% endblock %}</strong>
+      </nav>
       <div class="topbar-right">
         <div class="user-menu-wrap" data-user-menu>
           <button type="button" class="user-menu-trigger" data-user-menu-btn aria-expanded="false" aria-haspopup="menu">

@@ -247,18 +247,46 @@
   backdrop-filter: blur(10px);
 }
 
-.admin-topbar-label span {
-  display: block;
-  margin-bottom: 2px;
-  color: var(--admin-muted);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.3px;
+.admin-topbar-label.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #eff6ff 0%, #eef2ff 100%);
+  border: 1px solid #bfdbfe;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
 }
 
+.admin-topbar-label .crumb-root {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.admin-topbar-label .crumb-root i {
+  color: #2563eb;
+  font-size: 11.5px;
+}
+
+.admin-topbar-label .crumb-sep {
+  display: inline;
+  margin: 0;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-topbar-label .crumb-current,
 .admin-topbar-label strong {
-  color: var(--admin-ink);
-  font: 700 14px Manrope, sans-serif;
+  color: #1d4ed8;
+  font: 700 12.5px Manrope, sans-serif;
+  letter-spacing: -0.01em;
 }
 
 .admin-topbar-label a {
@@ -324,7 +352,7 @@
   max-width: 1460px;
   flex: 1;
   margin: 0 auto;
-  padding: 32px 36px 52px;
+  padding: 22px 36px 48px;
 }
 
 .admin-content .dash-shell,

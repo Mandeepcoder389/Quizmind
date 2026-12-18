@@ -124,6 +124,8 @@ def create_app(config_class=Config):
         flash(setup_msg, "info")
         return redirect(url_for("dashboard.profile_edit"))
 
+    app.jinja_env.globals["asset_v"] = "20261219a"
+
     @app.context_processor
     def inject_session_guard():
         from flask import session as flask_session

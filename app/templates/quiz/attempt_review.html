@@ -32,7 +32,7 @@
         <h1>{{ attempt.student.full_name }}</h1>
         <p class="qm-record-sub">{{ attempt.student.email }} · <strong>{{ quiz.title }}</strong></p>
         <div class="qm-record-badges">
-          <span class="cs-pill {{ 'ready' if pct >= 70 else ('moderate' if pct >= 45 else 'high') }}">
+          <span class="cs-pill {{ 'ready' if pct >= 50 else 'high' }}">
             Score {{ attempt.score }}/{{ attempt.total_questions }} ({{ pct }}%)
           </span>
           {% if proctor_summary and proctor_summary.has_session %}

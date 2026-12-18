@@ -9,6 +9,7 @@ from sqlalchemy import func, or_
 from sqlalchemy.orm import joinedload
 from app.models import Attempt, EmailOTP, Quiz, StudyDocument, User
 from app.models.user import validate_password_strength
+from app.services.certificates import is_certificate_eligible
 from app.extensions import db
 
 dashboard_bp = Blueprint('dashboard', __name__)
@@ -80,6 +81,7 @@ def student():
         .order_by(Attempt.started_at.desc())
         .first()
     )
+    cert_eligible_ids = {a.id for a in attempts[:5] if is_certificate_eligible(a)}
     return render_template(
         'dashboard/student.html',
         available_count=len(quizzes),
@@ -92,6 +94,7 @@ def student():
         recommended_quiz=recommended_quiz,
         recommendation_reason=recommendation_reason,
         in_progress_attempt=in_progress_attempt,
+        cert_eligible_ids=cert_eligible_ids,
     )
 
 @dashboard_bp.get('/teacher')

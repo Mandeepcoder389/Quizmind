@@ -1743,4 +1743,651 @@
   font-size: 11px;
 }
 
+/* Certificate Earned Banner & Mini Links */
+.qm-cert-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 20px 24px;
+  border-radius: 14px;
+  border: 1px solid #d4b875;
+  background: linear-gradient(120deg, #fffdf6 0%, #fef9ea 55%, #f5f7ff 100%);
+  box-shadow: 0 8px 24px rgba(183, 134, 40, 0.08);
+}
+
+.qm-cert-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  flex: 1;
+}
+
+.qm-cert-banner-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #17243a, #2c4373);
+  color: #f6d57a;
+  font-size: 21px;
+  box-shadow: 0 4px 12px rgba(23, 36, 58, 0.2);
+}
+
+.qm-cert-banner-left h2 {
+  margin: 4px 0 4px;
+  font: 700 18px Manrope, sans-serif;
+  color: #0f172a;
+}
+
+.qm-cert-banner-left p {
+  margin: 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.qm-cert-locked-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 13px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 13px;
+}
+
+.qm-cert-locked-note i {
+  color: #64748b;
+  font-size: 15px;
+}
+
+.qm-cert-mini-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #d4b875;
+  background: #fffbeb;
+  color: #92600a;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.qm-cert-mini-link:hover {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+/* Printable Academic Certificate Sheet */
+.qm-cert-page {
+  max-width: 980px;
+}
+
+.qm-cert-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.qm-cert-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.qm-certificate-sheet {
+  background: #fdfcf8;
+  border: 1px solid #d8cfb8;
+  padding: 14px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+}
+
+.qm-cert-outer-border {
+  border: 2px solid #1e293b;
+  padding: 5px;
+  background: #fdfcf8;
+}
+
+.qm-cert-inner-border {
+  border: 1px solid #b59449;
+  padding: 32px 44px 28px;
+  background: linear-gradient(180deg, #fffefb 0%, #fcfaf3 100%);
+  position: relative;
+}
+
+.qm-cert-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e5decb;
+}
+
+.qm-cert-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.qm-cert-mark {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.qm-cert-wordmark {
+  height: 20px;
+  width: auto;
+  display: block;
+}
+
+.qm-cert-brand small {
+  display: block;
+  margin-top: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #64748b;
+}
+
+.qm-cert-doc-meta {
+  text-align: right;
+  line-height: 1.35;
+}
+
+.qm-cert-doc-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #64748b;
+}
+
+.qm-cert-doc-meta span i {
+  color: #8c6d27;
+  font-size: 10px;
+}
+
+.qm-cert-doc-meta strong {
+  display: block;
+  margin-top: 2px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.qm-cert-doc-meta small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.qm-cert-body {
+  text-align: center;
+  padding: 28px 16px 26px;
+}
+
+.qm-cert-overline {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif !important;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 4.5px;
+  color: #1e293b;
+}
+
+.qm-cert-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px auto 18px;
+  max-width: 210px;
+}
+
+.qm-cert-divider span {
+  flex: 1;
+  height: 1px;
+  background: #c7ab66;
+}
+
+.qm-cert-divider i {
+  color: #a67c2e;
+  font-size: 14px;
+}
+
+.qm-cert-lead {
+  margin: 0 0 10px;
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif !important;
+  font-size: 17px;
+  font-style: italic;
+  color: #475569;
+}
+
+.qm-cert-recipient {
+  margin: 0;
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, 'Times New Roman', serif !important;
+  font-size: clamp(32px, 4.4vw, 44px);
+  font-weight: 700;
+  line-height: 1.18;
+  color: #0f172a;
+  letter-spacing: 0.01em;
+}
+
+.qm-cert-name-underline {
+  width: 240px;
+  max-width: 72%;
+  height: 1px;
+  margin: 12px auto 0;
+  background: #cbd5e1;
+}
+
+.qm-cert-statement {
+  margin: 18px 0 12px;
+  font-size: 14px;
+  color: #475569;
+}
+
+.qm-cert-course-band {
+  display: inline-block;
+  min-width: min(520px, 100%);
+  padding: 14px 28px;
+  background: linear-gradient(180deg, #f4f7f6 0%, #eef5f2 100%);
+  border-top: 1px solid #c5dbd4;
+  border-bottom: 1px solid #c5dbd4;
+}
+
+.qm-cert-course {
+  display: inline-block;
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif !important;
+  font-size: clamp(23px, 2.8vw, 29px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #0d4f43;
+}
+
+.qm-cert-score-line {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #334155;
+}
+
+.qm-cert-score-line i {
+  margin-right: 4px;
+  color: #64748b;
+  font-size: 12.5px;
+}
+
+.qm-cert-score-line i.qm-cert-check-icon {
+  color: #16845b;
+}
+
+.qm-cert-score-line span {
+  padding: 0 8px;
+  color: #94a3b8;
+}
+
+.qm-cert-score-line strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.qm-cert-footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 24px;
+  padding-top: 22px;
+  border-top: 1px solid #e5decb;
+}
+
+.qm-cert-sign-col {
+  text-align: left;
+}
+
+.qm-cert-sign-value {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif !important;
+  font-style: italic;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #0f172a;
+}
+
+.qm-cert-sign-line {
+  width: 200px;
+  max-width: 100%;
+  height: 1px;
+  background: #64748b;
+  margin: 7px 0 6px;
+}
+
+.qm-cert-sign-col > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #334155;
+}
+
+.qm-cert-sign-col > span i {
+  color: #8c6d27;
+  font-size: 10px;
+}
+
+.qm-cert-meta-date {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.qm-cert-seal-col {
+  display: grid;
+  justify-items: center;
+}
+
+.qm-cert-stamp {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  padding: 3px;
+  border: 1.5px solid #b59449;
+  background: transparent;
+}
+
+.qm-cert-stamp-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid #1e293b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+  color: #1e293b;
+}
+
+.qm-cert-stamp-inner i {
+  font-size: 11px;
+  color: #8c6d27;
+  margin-bottom: 2px;
+}
+
+.qm-cert-stamp-inner span {
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: #8c6d27;
+}
+
+.qm-cert-stamp-inner strong {
+  margin-top: 2px;
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+}
+
+.qm-cert-stamp-inner small {
+  margin-top: 2px;
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.qm-cert-qr-col {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 11px;
+}
+
+.qm-cert-qr-box {
+  padding: 4px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  line-height: 0;
+}
+
+.qm-cert-qr-caption {
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.qm-cert-qr-caption strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #0f172a;
+  font-size: 11px;
+}
+
+.qm-cert-qr-caption strong i {
+  color: #334155;
+  font-size: 11px;
+}
+
+.qm-cert-qr-caption span {
+  display: block;
+  margin-top: 1px;
+  font-size: 10px;
+  color: #64748b;
+}
+
+.qm-cert-qr-caption a {
+  display: inline-block;
+  margin-top: 2px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  color: #1e293b;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+/* Public Certificate Verification Page */
+.qm-verify-shell {
+  max-width: 780px;
+}
+
+.qm-verify-card {
+  background: #ffffff;
+  border: 1px solid #dce3ee;
+  border-radius: 16px;
+  padding: 28px 30px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+
+.qm-verify-card.is-valid {
+  border-top: 4px solid #16845b;
+}
+
+.qm-verify-card.is-invalid {
+  border-top: 4px solid #c8443d;
+}
+
+.qm-verify-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.qm-verify-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border-radius: 12px;
+  background: #eaf8f1;
+  color: #16845b;
+  font-size: 22px;
+}
+
+.qm-verify-icon.is-error {
+  background: #fef2f2;
+  color: #c8443d;
+}
+
+.qm-verify-status h1 {
+  margin: 4px 0 6px;
+  font: 800 24px Manrope, sans-serif;
+  color: #0f172a;
+}
+
+.qm-verify-status p {
+  margin: 0;
+  color: #475569;
+  font-size: 13.5px;
+}
+
+.qm-verify-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.qm-verify-item {
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.qm-verify-item span {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-weight: 700;
+}
+
+.qm-verify-item strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.qm-verify-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  .qm-cert-inner-border {
+    padding: 22px 18px;
+  }
+  .qm-cert-footer {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .qm-cert-sign-col {
+    text-align: center;
+  }
+  .qm-cert-sign-line {
+    margin: 7px auto 6px;
+  }
+  .qm-cert-qr-col {
+    justify-content: center;
+  }
+  .qm-verify-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .app-sidebar,
+  .workspace-topbar,
+  .workspace-footer,
+  .setup-workspace-notice,
+  .flash-wrap,
+  .no-print {
+    display: none !important;
+  }
+  .workspace-main,
+  .workspace-content,
+  .qm-cert-page {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    animation: none !important;
+  }
+  .qm-certificate-sheet {
+    width: 100% !important;
+    box-shadow: none !important;
+    padding: 10px !important;
+    border: 1px solid #d8cfb8 !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .qm-cert-inner-border {
+    padding: 24px 34px 20px !important;
+  }
+  .qm-cert-body {
+    padding: 20px 14px 18px !important;
+  }
+  .qm-cert-footer {
+    padding-top: 16px !important;
+  }
+  .qm-cert-course {
+    color: #0d4f43 !important;
+  }
+}
+
+
 

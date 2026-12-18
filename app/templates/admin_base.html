@@ -12,9 +12,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_v) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css', v=asset_v) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css', v=asset_v) }}">
   {% block head_extra %}{% endblock %}
 </head>
 <body class="admin-body" data-qm-authenticated="1" data-qm-auth-nonce="{{ qm_auth_nonce|default('') }}" data-qm-auth-bootstrap="{{ '1' if qm_auth_bootstrap else '0' }}" data-qm-auto-logout-url="{{ url_for('auth.auto_logout') }}" data-qm-login-url="{{ url_for('auth.login') }}" data-qm-csrf="{{ csrf_token() }}">
@@ -44,7 +44,11 @@
     </aside>
     <div class="admin-main">
       <header class="admin-topbar">
-        <div class="admin-topbar-label"><span>QUIZMIND</span><strong>{% block breadcrumb %}Overview{% endblock %}</strong></div>
+        <nav class="admin-topbar-label breadcrumb" aria-label="Administration breadcrumb">
+          <span class="crumb-root"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Administration</span>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <strong class="crumb-current">{% block breadcrumb %}Overview{% endblock %}</strong>
+        </nav>
         <div class="admin-topbar-actions">
           <div class="admin-topbar-user"><span>Signed in as</span><strong>{{ current_user.full_name }}</strong></div>
           <form method="post" action="{{ url_for('auth.logout') }}">

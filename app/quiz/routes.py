@@ -10,6 +10,13 @@ from sqlalchemy import or_
 from sqlalchemy.orm import selectinload
 from app.extensions import db
 from app.models import Quiz, Question, Attempt, AttemptAnswer, ProctorEvent
+from app.services.certificates import (
+    build_certificate_bundle,
+    generate_certificate_code,
+    is_certificate_eligible,
+    render_certificate_pdf_bytes,
+    verify_certificate_code,
+)
 from app.services.proctoring import (
     build_report_summary,
     clear_attempt_tracker,
@@ -563,12 +570,16 @@ def result(attempt_id):
     answers = {a.question_id: a for a in attempt.answers}
     proctor_summary = build_report_summary(attempt)
     proctor_policy = get_quiz_policy(attempt.quiz)
+    cert_eligible = is_certificate_eligible(attempt)
+    cert_code = generate_certificate_code(attempt) if cert_eligible else None
     return render_template(
         'quiz/result.html',
         attempt=attempt,
         answers=answers,
         proctor_summary=proctor_summary,
         proctor_policy=proctor_policy,
+        cert_eligible=cert_eligible,
+        cert_code=cert_code,
     )
 
 @quiz_bp.get('/results')
@@ -593,6 +604,7 @@ def history():
     avg_pct = round(
         sum(a.score / max(a.total_questions, 1) * 100 for a in all_attempts) / len(all_attempts)
     ) if all_attempts else 0
+    cert_eligible_ids = {a.id for a in all_attempts if is_certificate_eligible(a)}
     return render_template(
         'quiz/history.html',
         attempts=displayed,
@@ -600,6 +612,7 @@ def history():
         reviewed_count=len(reviewed_attempts),
         avg_pct=avg_pct,
         filter_mode=filter_mode,
+        cert_eligible_ids=cert_eligible_ids,
     )
 
 
@@ -693,7 +706,7 @@ def reports(quiz_id):
     average = round(sum(percentages) / len(percentages), 1) if percentages else 0
     highest_pct = max(percentages) if percentages else 0
     lowest_pct = min(percentages) if percentages else 0
-    pass_rate = round(sum(1 for p in percentages if p >= 60) / len(percentages) * 100) if percentages else 0
+    pass_rate = round(sum(1 for p in percentages if p >= 50) / len(percentages) * 100) if percentages else 0
 
     proctor_summaries = {a.id: build_report_summary(a) for a in attempts}
     proctor_policy = get_quiz_policy(quiz)
@@ -886,3 +899,63 @@ def proctor_evidence(attempt_id, event_id):
     if evidence_root not in target.parents or not target.is_file():
         abort(404)
     return send_file(target, mimetype='image/jpeg')
+
+
+@quiz_bp.get('/attempt/<int:attempt_id>/certificate')
+@login_required
+def certificate(attempt_id):
+    attempt = db.session.get(Attempt, attempt_id)
+    if not attempt or not attempt.quiz:
+        abort(404)
+    is_owner = attempt.student_id == current_user.id
+    is_teacher_owner = current_user.role == 'teacher' and attempt.quiz.created_by == current_user.id
+    if not (is_owner or is_teacher_owner or current_user.role == 'admin'):
+        abort(403)
+    if not is_certificate_eligible(attempt):
+        flash('Certificates are awarded when a submitted assessment scores at least 50%.', 'info')
+        if is_owner:
+            return redirect(url_for('quiz.result', attempt_id=attempt.id))
+        return redirect(url_for('quiz.attempt_review', attempt_id=attempt.id))
+
+    cert_code = generate_certificate_code(attempt)
+    verify_url = url_for('quiz.verify_certificate', cert_code=cert_code, _external=True)
+    cert = build_certificate_bundle(attempt, verify_url)
+    return render_template('quiz/certificate.html', cert=cert)
+
+
+@quiz_bp.get('/attempt/<int:attempt_id>/certificate.pdf')
+@login_required
+def certificate_pdf(attempt_id):
+    attempt = db.session.get(Attempt, attempt_id)
+    if not attempt or not attempt.quiz:
+        abort(404)
+    is_owner = attempt.student_id == current_user.id
+    is_teacher_owner = current_user.role == 'teacher' and attempt.quiz.created_by == current_user.id
+    if not (is_owner or is_teacher_owner or current_user.role == 'admin'):
+        abort(403)
+    if not is_certificate_eligible(attempt):
+        flash('Certificates are awarded when a submitted assessment scores at least 50%.', 'info')
+        if is_owner:
+            return redirect(url_for('quiz.result', attempt_id=attempt.id))
+        return redirect(url_for('quiz.attempt_review', attempt_id=attempt.id))
+
+    cert_code = generate_certificate_code(attempt)
+    verify_url = url_for('quiz.verify_certificate', cert_code=cert_code, _external=True)
+    cert = build_certificate_bundle(attempt, verify_url)
+    pdf_bytes = render_certificate_pdf_bytes(cert, verify_url)
+    return send_file(
+        io.BytesIO(pdf_bytes),
+        mimetype='application/pdf',
+        as_attachment=True,
+        download_name=f'QuizMind-Certificate-{cert_code}.pdf',
+    )
+
+
+@quiz_bp.get('/certificates/verify/<cert_code>')
+def verify_certificate(cert_code):
+    record = verify_certificate_code(cert_code)
+    return render_template(
+        'quiz/certificate_verify.html',
+        cert=record,
+        queried_code=(cert_code or '').strip().upper(),
+    )

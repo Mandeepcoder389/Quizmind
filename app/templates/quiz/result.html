@@ -2,7 +2,7 @@
 {% block title %}Submission Record · {{ attempt.quiz.title }} · QuizMind{% endblock %}
 {% block breadcrumb %}Result · {{ attempt.quiz.title }}{% endblock %}
 {% block head_extra %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css', v=asset_v) }}">
 {% endblock %}
 {% block content %}
 {% set total_q = attempt.total_questions or 1 %}
@@ -24,8 +24,8 @@
         <h1>{{ attempt.quiz.title }}</h1>
         <p class="qm-record-sub">Candidate: <strong>{{ current_user.full_name }}</strong> ({{ current_user.email }})</p>
         <div class="qm-record-badges">
-          <span class="cs-pill {{ 'ready' if pct >= 70 else ('moderate' if pct >= 45 else 'high') }}">
-            {{ 'Passed' if pct >= 60 else 'Needs Review' }} · {{ pct }}%
+          <span class="cs-pill {{ 'ready' if cert_eligible else 'high' }}">
+            {{ 'Passed' if cert_eligible else 'Not Passed (50% Required)' }} · {{ pct }}%
           </span>
           {% if proctor_summary and proctor_summary.has_session %}
             {% if proctor_summary.auto_submitted %}
@@ -84,6 +84,27 @@
       </div>
     </div>
   </div>
+
+  {% if cert_eligible %}
+  <div class="qm-cert-banner">
+    <div class="qm-cert-banner-left">
+      <span class="qm-cert-banner-icon" aria-hidden="true"><i class="fa-solid fa-award"></i></span>
+      <div>
+        <div class="eyebrow">CERTIFICATE EARNED · 50%+ PASSING SCORE</div>
+        <h2>Your Verified Certificate of Achievement is ready</h2>
+        <p>Certificate ID <strong>{{ cert_code }}</strong> includes a scannable QR verification code and printable PDF view.</p>
+      </div>
+    </div>
+    <a class="btn" href="{{ url_for('quiz.certificate', attempt_id=attempt.id) }}">
+      <i class="fa-solid fa-certificate" aria-hidden="true"></i> View &amp; Download Certificate
+    </a>
+  </div>
+  {% else %}
+  <div class="qm-cert-locked-note">
+    <i class="fa-solid fa-award" aria-hidden="true"></i>
+    <span>Score <strong>50% or higher</strong> on an assessment to pass and unlock an official QR-verified QuizMind certificate (your score: <strong>{{ pct }}%</strong>).</span>
+  </div>
+  {% endif %}
 
   <div class="qm-student-feedback-card">
     <div class="qm-feedback-panel-head">

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Certificate Verification · QuizMind{% endblock %}
+{% block breadcrumb %}Certificate verification{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css') }}">
+{% endblock %}
+{% block content %}
+<section class="page-shell qm-verify-shell">
+  {% if cert %}
+  <div class="qm-verify-card is-valid">
+    <div class="qm-verify-status">
+      <span class="qm-verify-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+      <div>
+        <div class="eyebrow">OFFICIAL QUIZMIND CREDENTIAL VERIFICATION</div>
+        <h1>Certificate Verified</h1>
+        <p>This academic achievement credential is authentic and matches the active QuizMind record.</p>
+      </div>
+    </div>
+
+    <div class="qm-verify-grid">
+      <div class="qm-verify-item">
+        <span>Certificate ID</span>
+        <strong>{{ cert.cert_code }}</strong>
+      </div>
+      <div class="qm-verify-item">
+        <span>Recipient</span>
+        <strong>{{ cert.student.full_name }}</strong>
+      </div>
+      <div class="qm-verify-item">
+        <span>Assessment</span>
+        <strong>{{ cert.quiz.title }}</strong>
+      </div>
+      <div class="qm-verify-item">
+        <span>Subject</span>
+        <strong>{{ cert.quiz.subject }}</strong>
+      </div>
+      <div class="qm-verify-item">
+        <span>Final Score</span>
+        <strong>{{ cert.attempt.score }}/{{ cert.attempt.total_questions }} ({{ cert.pct }}% · {{ cert.honors }})</strong>
+      </div>
+      <div class="qm-verify-item">
+        <span>Issued Date</span>
+        <strong>{{ cert.issued_at.strftime('%d %B %Y') }}</strong>
+      </div>
+      <div class="qm-verify-item">
+        <span>Issuing Instructor</span>
+        <strong>{{ cert.instructor.full_name if cert.instructor else 'QuizMind Faculty' }}</strong>
+      </div>
+      <div class="qm-verify-item">
+        <span>Passing Requirement</span>
+        <strong>50% Minimum Achieved</strong>
+      </div>
+    </div>
+
+    <div class="qm-verify-actions">
+      <a class="btn btn-outline" href="{{ url_for('main.index') }}">QuizMind Home</a>
+      {% if current_user.is_authenticated and (current_user.id == cert.student.id or current_user.role == 'admin' or (current_user.role == 'teacher' and current_user.id == cert.quiz.created_by)) %}
+      <a class="btn" href="{{ url_for('quiz.certificate', attempt_id=cert.attempt.id) }}"><i class="fa-solid fa-award" aria-hidden="true"></i> Open printable certificate</a>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="qm-verify-card is-invalid">
+    <div class="qm-verify-status">
+      <span class="qm-verify-icon is-error"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+      <div>
+        <div class="eyebrow">CREDENTIAL CHECK</div>
+        <h1>Certificate Could Not Be Verified</h1>
+        <p>No active qualifying certificate matches <strong>{{ queried_code or 'this code' }}</strong>. It may have been revoked or mistyped.</p>
+      </div>
+    </div>
+    <div class="qm-verify-actions">
+      <a class="btn" href="{{ url_for('main.index') }}">Return to QuizMind</a>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
