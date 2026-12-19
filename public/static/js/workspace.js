@@ -39,21 +39,51 @@
     });
   });
 
-  const path = window.location.pathname;
-  document.querySelectorAll('.side-nav a').forEach((link) => {
+  const normPath = (p) => (p || '/').replace(/\/+$/, '') || '/';
+  const rawPath = normPath(window.location.pathname);
+  // Map detail/result/certificate sub-routes to their owning sidebar section.
+  let activeLookupPath = rawPath;
+  if (
+    rawPath.startsWith('/quizzes/result/') ||
+    rawPath.startsWith('/quizzes/certificates/') ||
+    /^\/quizzes\/attempt\/\d+\/certificate(\.pdf)?$/.test(rawPath)
+  ) {
+    activeLookupPath = '/quizzes/results';
+  } else if (rawPath.startsWith('/dashboard/profile/')) {
+    activeLookupPath = '/dashboard/profile';
+  }
+
+  const navLinks = Array.from(document.querySelectorAll('.side-nav a'));
+  let bestLink = null;
+  let bestScore = -1;
+  navLinks.forEach((link) => {
+    link.classList.remove('active');
+    link.removeAttribute('aria-current');
     try {
-      const target = new URL(link.href, window.location.origin).pathname;
-      if (
-        target === path ||
-        (target !== '/dashboard/' &&
-          target !== '/dashboard' &&
-          path.startsWith(target.replace(/\/$/, '') + '/'))
+      const target = normPath(new URL(link.href, window.location.origin).pathname);
+      if (target === activeLookupPath) {
+        const score = 10000 + target.length;
+        if (score > bestScore) {
+          bestScore = score;
+          bestLink = link;
+        }
+      } else if (
+        target !== '/' &&
+        target !== '/dashboard' &&
+        activeLookupPath.startsWith(target + '/')
       ) {
-        link.classList.add('active');
-        link.setAttribute('aria-current', 'page');
+        const score = target.length;
+        if (score > bestScore) {
+          bestScore = score;
+          bestLink = link;
+        }
       }
     } catch (_) {}
   });
+  if (bestLink) {
+    bestLink.classList.add('active');
+    bestLink.setAttribute('aria-current', 'page');
+  }
 
   const form = document.getElementById('assistantForm');
   const submit = document.getElementById('assistantSubmit');

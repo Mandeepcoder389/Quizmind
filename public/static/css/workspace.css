@@ -283,3 +283,367 @@
 .setup-workspace-notice strong{display:block;font-size:13px;font-weight:700;color:#0f172a}
 .setup-workspace-notice span{display:block;margin-top:2px;font-size:12.5px;color:#334155}
 @media(max-width:700px){.setup-workspace-notice{flex-direction:column;align-items:flex-start}}
+
+/* Grounded real-world LMS aesthetic — Student, Teacher & shared workspace */
+:root {
+  --qm-ink: #0f172a;
+  --qm-body: #334155;
+  --qm-muted: #64748b;
+  --qm-line: #e2e8f0;
+  --qm-bg: #f6f7f9;
+  --qm-accent: #1d4ed8;
+  --qm-accent-dark: #1e40af;
+  --qm-accent-soft: #eff6ff;
+}
+
+.workspace-body {
+  background: var(--qm-bg);
+  color: var(--qm-ink);
+}
+
+.workspace-content {
+  animation: none !important;
+}
+
+/* Clean flat sidebar */
+.app-sidebar {
+  background: #ffffff;
+  border-right: 1px solid var(--qm-line);
+}
+
+.side-brand {
+  border-bottom: 1px solid var(--qm-line);
+  padding-bottom: 16px;
+}
+
+.side-brand small {
+  color: #64748b;
+  letter-spacing: 0.08em;
+}
+
+.side-profile {
+  padding: 12px 8px;
+}
+
+.side-profile strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.side-profile small {
+  color: #64748b;
+}
+
+.avatar,
+.top-avatar {
+  background: #e2e8f0;
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.side-label {
+  color: #64748b !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  padding: 12px 10px 4px;
+}
+
+.side-nav a {
+  border-radius: 6px;
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 500;
+  min-height: 38px;
+  padding: 8px 10px;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.side-nav a span {
+  color: #64748b;
+}
+
+.side-nav a:hover,
+.side-nav a:focus {
+  transform: none !important;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.side-nav a:hover span {
+  color: #0f172a;
+}
+
+.side-nav a.active {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.side-nav a.active:before {
+  left: -16px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  background: #1d4ed8;
+  border-radius: 0 2px 2px 0;
+}
+
+.side-nav a.active span {
+  color: #1d4ed8;
+}
+
+.side-logout {
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  color: #334155;
+  font-weight: 500;
+}
+
+/* Crisp flat topbar & understated breadcrumb */
+.workspace-topbar {
+  height: 60px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--qm-line);
+  backdrop-filter: none;
+}
+
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  box-shadow: none;
+  font-size: 12.5px;
+}
+
+.breadcrumb .crumb-root {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.breadcrumb .crumb-root i {
+  color: #1d4ed8;
+  font-size: 11px;
+}
+
+.breadcrumb .crumb-sep {
+  color: #cbd5e1;
+}
+
+.breadcrumb .crumb-current {
+  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.user-menu-trigger {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 4px 10px 4px 5px;
+}
+
+.user-menu-dropdown {
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+}
+
+.user-menu-role {
+  border-radius: 4px;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+/* Primary & outline buttons */
+.workspace-body .btn {
+  background: #1d4ed8;
+  border: 1px solid #1d4ed8;
+  border-radius: 6px;
+  box-shadow: none;
+  min-height: 38px;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 0 16px;
+  transform: none !important;
+}
+
+.workspace-body .btn:hover {
+  background: #1e40af;
+  border-color: #1e40af;
+  transform: none !important;
+}
+
+.workspace-body .btn-outline {
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+}
+
+.workspace-body .btn-outline:hover {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+
+/* Grounded flat cards, panels & neutral icon tiles (no rainbow pastels or hover bounce) */
+.student-stat-card,
+.student-panel,
+.assessment-summary-card,
+.assessment-browser,
+.assessment-card,
+.workspace-body .stat-card,
+.workspace-body .dash-card,
+.workspace-body .builder-main,
+.workspace-body .side-card,
+.workspace-body .form-panel,
+.workspace-body .detail-panel,
+.profile-card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.assessment-card:hover,
+.workspace-body .dash-card:hover,
+.document-card:hover {
+  transform: none !important;
+  border-color: #94a3b8 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+}
+
+.student-stat-icon,
+.student-tool-icon,
+.assessment-summary-icon,
+.workspace-body .card-icon,
+.recent-assessment-icon,
+.student-empty-inline > span,
+.assessment-empty-icon {
+  border-radius: 6px !important;
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border: 1px solid #e2e8f0;
+}
+
+.student-stat-card {
+  min-height: 82px;
+  padding: 16px 18px;
+}
+
+.student-stat-card strong,
+.workspace-body .stat-card strong,
+.assessment-summary-card strong {
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.student-stat-card > div > span,
+.student-stat-card small,
+.workspace-body .stat-card span,
+.workspace-body .stat-card small {
+  color: #64748b;
+}
+
+.student-stats {
+  margin: 0 0 18px;
+  gap: 14px;
+}
+
+.student-section-heading h2,
+.workspace-body .section-title h2,
+.workspace-body .dash-card h3 {
+  margin: 0;
+  color: #0f172a;
+}
+
+.student-section-heading > a,
+.recent-review-link,
+.workspace-body .text-link {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.student-section-heading > a:hover,
+.recent-review-link:hover,
+.workspace-body .text-link:hover {
+  color: #1e40af;
+  text-decoration: underline;
+}
+
+.subject-progress-track {
+  height: 6px;
+  border-radius: 4px;
+  background: #e2e8f0;
+}
+
+.subject-progress-track span {
+  background: #1d4ed8 !important;
+  border-radius: 4px;
+}
+
+.subject-progress-meta span,
+.recent-assessment-score strong {
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.resume-panel {
+  border-left: 3px solid #1d4ed8 !important;
+  background: #f8fafc !important;
+}
+
+.assessment-status-tabs a.active {
+  color: #1d4ed8;
+}
+
+.assessment-status-tabs a.active:after {
+  background: #1d4ed8;
+}
+
+.assessment-status-tabs a.active span {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.assessment-subject-badge {
+  background: #f1f5f9;
+  color: #334155;
+  border-radius: 4px;
+}
+
+.workspace-body .table-wrap {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.workspace-body .data-table th {
+  background: #f8fafc;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.workspace-body .data-table td {
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+}
+
+.workspace-body .data-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.workspace-body .flash {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.workspace-body input:focus,
+.workspace-body select:focus,
+.workspace-body textarea:focus {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+}

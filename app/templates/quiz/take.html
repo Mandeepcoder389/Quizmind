@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}{{ quiz.title }} · Proctored Assessment · QuizMind{% endblock %}
 {% block head_extra %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring.css', v=asset_v) }}">
 {% endblock %}
 {% block content %}
 <section class="cs-focus-shell">
@@ -85,10 +85,11 @@
     <div class="cs-exam-workspace" id="cs-exam-workspace">
       <form method="post" id="exam-form" class="cs-exam-questions">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        {% for q in quiz.questions %}
+        {% set exam_questions = ordered_questions if ordered_questions is defined else quiz.questions %}
+        {% for q in exam_questions %}
         {% set q_num = loop.index %}
         <article class="exam-question" id="question-{{ q_num }}" data-qindex="{{ q_num }}">
-          <div class="question-count">QUESTION {{ '%02d'|format(q_num) }} <span>OF {{ '%02d'|format(quiz.questions|length) }}</span></div>
+          <div class="question-count">QUESTION {{ '%02d'|format(q_num) }} <span>OF {{ '%02d'|format(exam_questions|length) }}</span></div>
           <h2>{{ q.prompt }}</h2>
           <div class="exam-options">
             {% for key, option in [('a',q.option_a),('b',q.option_b),('c',q.option_c),('d',q.option_d)] %}
@@ -165,10 +166,10 @@
         <div class="cs-rail-card">
           <div class="cs-qgrid-head">
             <span>Question Progress</span>
-            <span id="cs-rail-answered">0 / {{ quiz.questions|length }}</span>
+            <span id="cs-rail-answered">0 / {{ exam_questions|length }}</span>
           </div>
           <div class="cs-qgrid" id="cs-qgrid">
-            {% for q in quiz.questions %}
+            {% for q in exam_questions %}
             <a class="cs-qgrid-pill" href="#question-{{ loop.index }}" data-qpill="{{ loop.index }}">{{ '%02d'|format(loop.index) }}</a>
             {% endfor %}
           </div>

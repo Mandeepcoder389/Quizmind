@@ -150,10 +150,10 @@
 {% elif not exam_focus_mode %}
   <footer class="footer"><div class="footer-inner"><span class="brand mini"><img class="wf-logo-img" src="{{ url_for('static', filename='img/quizmind-mark.png') }}" alt="Quizmind"> <img class="qm-wordmark-img is-sm" src="{{ url_for('static', filename='img/quizmind-wordmark.png') }}" alt="Quizmind"></span><span>Online Assessments &amp; Course Workspace</span><span>© 2026 Quizmind</span></div></footer>
 {% endif %}
-<script src="{{ url_for('static', filename='js/app.js') }}"></script>
-<script src="{{ url_for('static', filename='js/workspace.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js', v=asset_v) }}"></script>
+<script src="{{ url_for('static', filename='js/workspace.js', v=asset_v) }}"></script>
 {% if current_user.is_authenticated %}
-<script src="{{ url_for('static', filename='js/session_guard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/session_guard.js', v=asset_v) }}"></script>
 {% endif %}
 {% block scripts_extra %}{% endblock %}
 </body>

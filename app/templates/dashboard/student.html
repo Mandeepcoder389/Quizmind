@@ -5,8 +5,7 @@
 <section class="dash-shell student-dashboard">
   <header class="student-page-heading">
     <div>
-      <div class="eyebrow">STUDENT DASHBOARD</div>
-      <h1>Welcome, {{ current_user.full_name.split(' ')[0] }}</h1>
+      <h1>Welcome back, {{ current_user.full_name.split(' ')[0] }}</h1>
       <p>View available assessments, course notes, and instructor feedback.</p>
     </div>
     <div class="student-heading-actions">
@@ -33,7 +32,7 @@
   <div class="student-content-grid">
     <section class="student-panel subject-panel">
       <div class="student-section-heading">
-        <div><span class="student-section-kicker">PERSONAL INSIGHTS</span><h2>Subject progress</h2></div>
+        <div><h2>Subject progress</h2></div>
         {% if subject_performance %}<a href="{{ url_for('quiz.history') }}">View all results <span aria-hidden="true">→</span></a>{% endif %}
       </div>
       {% if subject_performance %}
@@ -66,7 +65,7 @@
         </section>
       {% endif %}
       <section class="student-panel quick-links-panel">
-        <div class="student-section-heading"><div><span class="student-section-kicker">YOUR WORKSPACE</span><h2>Study tools</h2></div></div>
+        <div class="student-section-heading"><div><h2>Quick links</h2></div></div>
         <a class="student-tool-link" href="{{ url_for('quiz.catalog') }}"><span class="student-tool-icon tool-violet" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span><span><strong>Assessment library</strong><small>Practice what you have learned</small></span><b aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></b></a>
         <a class="student-tool-link" href="{{ url_for('quiz.history') }}"><span class="student-tool-icon tool-mint" aria-hidden="true"><i class="fa-solid fa-clock-rotate-left"></i></span><span><strong>Results &amp; review</strong><small>Learn from completed attempts</small></span><b aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></b></a>
         <a class="student-tool-link" href="{{ url_for('study.assistant') }}"><span class="student-tool-icon tool-blue" aria-hidden="true"><i class="fa-solid fa-comments"></i></span><span><strong>Course Q&amp;A</strong><small>Ask about your course material</small></span><b aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></b></a>
@@ -76,7 +75,7 @@
 
   <section class="student-panel recent-panel">
     <div class="student-section-heading">
-      <div><span class="student-section-kicker">TEACHER REVIEWS</span><h2>Instructor feedback &amp; remarks</h2></div>
+      <div><h2>Instructor feedback</h2></div>
       <a href="{{ url_for('quiz.history', filter='feedback') }}">All feedback ({{ reviewed_count }}) <span aria-hidden="true">→</span></a>
     </div>
     {% if reviewed_attempts %}
@@ -116,7 +115,7 @@
 
   <section class="student-panel recent-panel">
     <div class="student-section-heading">
-      <div><span class="student-section-kicker">RECENT SUBMISSIONS</span><h2>Recent assessments</h2></div>
+      <div><h2>Recent assessments</h2></div>
       <a href="{{ url_for('quiz.history') }}">View all <span aria-hidden="true">→</span></a>
     </div>
     {% if recent_attempts %}

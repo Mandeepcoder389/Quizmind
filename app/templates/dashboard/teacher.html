@@ -8,8 +8,7 @@
 <section class="dash-shell">
   <div class="dash-heading">
     <div>
-      <div class="eyebrow">INSTRUCTOR PORTAL</div>
-      <h1>Welcome, {{ current_user.full_name.split(' ')[0] }}</h1>
+      <h1>Welcome back, {{ current_user.full_name.split(' ')[0] }}</h1>
       <p>Create quizzes, manage proctoring rules, and review student submissions.</p>
     </div>
     <a class="btn" href="{{ url_for('quiz.create') }}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Create assessment</a>

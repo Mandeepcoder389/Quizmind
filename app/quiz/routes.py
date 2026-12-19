@@ -1,5 +1,6 @@
 import csv
 import io
+import random
 import shutil
 from datetime import datetime, timezone, timedelta
 from functools import wraps
@@ -465,6 +466,15 @@ def start(quiz_id):
     db.session.commit()
     return redirect(url_for('quiz.take', attempt_id=attempt.id))
 
+def _ordered_questions_for_attempt(quiz, attempt):
+    """Return quiz questions shuffled deterministically for this attempt."""
+    questions = list(quiz.questions)
+    if len(questions) > 1:
+        rng = random.Random(f'qm-attempt-{attempt.id}-quiz-{quiz.id}')
+        rng.shuffle(questions)
+    return questions
+
+
 @quiz_bp.route('/attempt/<int:attempt_id>', methods=['GET', 'POST'])
 @roles_required('student')
 def take(attempt_id):
@@ -491,10 +501,12 @@ def take(attempt_id):
     if proctor_policy['proctoring_enabled']:
         proctor_session = get_or_create_session(attempt)
         db.session.commit()
+    ordered_questions = _ordered_questions_for_attempt(quiz, attempt)
     return render_template(
         'quiz/take.html',
         quiz=quiz,
         attempt=attempt,
+        ordered_questions=ordered_questions,
         deadline=deadline_utc.isoformat().replace('+00:00', 'Z'),
         proctor_policy=proctor_policy,
         proctor_session=proctor_session,
