@@ -101,7 +101,7 @@
                 {{ attempt.reviewer.full_name if attempt.reviewer else 'Instructor' }}
                 <i>·</i>
                 Score {{ attempt.score }}/{{ attempt.total_questions }}
-                {% if attempt.reviewed_at %}<i>·</i> {{ attempt.reviewed_at.strftime('%d %b %Y') }}{% endif %}
+                {% if attempt.reviewed_at %}<i>·</i> {{ attempt.reviewed_at|local_dt('%d %b %Y') }}{% endif %}
               </span>
             </div>
             <a class="recent-review-link" href="{{ url_for('quiz.result', attempt_id=attempt.id) }}">Open <span aria-hidden="true">→</span></a>
@@ -125,7 +125,7 @@
             <span class="recent-assessment-icon" aria-hidden="true"><i class="fa-regular fa-file-lines"></i></span>
             <div class="recent-assessment-main">
               <strong>{{ attempt.quiz.title }}</strong>
-              <span>{{ attempt.quiz.subject }} <i>·</i> {{ attempt.submitted_at.strftime('%d %b %Y') if attempt.submitted_at else 'Submitted' }}{% if attempt.teacher_feedback or attempt.review_status != 'pending' %} <i>·</i> Reviewed{% endif %}</span>
+              <span>{{ attempt.quiz.subject }} <i>·</i> {{ attempt.submitted_at|local_dt('%d %b %Y') if attempt.submitted_at else 'Submitted' }}{% if attempt.teacher_feedback or attempt.review_status != 'pending' %} <i>·</i> Reviewed{% endif %}</span>
             </div>
             <div class="recent-assessment-score"><strong>{{ (attempt.score / attempt.total_questions * 100)|round|int }}%</strong><span>{{ attempt.score }}/{{ attempt.total_questions }} correct</span></div>
             <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">

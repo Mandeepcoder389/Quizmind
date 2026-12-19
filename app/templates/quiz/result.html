@@ -54,11 +54,11 @@
     <div class="qm-meta-grid">
       <div class="qm-meta-cell">
         <span>Started At</span>
-        <strong>{{ attempt.started_at.strftime('%d %b %Y, %I:%M %p') if attempt.started_at else '—' }}</strong>
+        <strong>{{ attempt.started_at|local_dt if attempt.started_at else '—' }}</strong>
       </div>
       <div class="qm-meta-cell">
         <span>Submitted At</span>
-        <strong>{{ attempt.submitted_at.strftime('%d %b %Y, %I:%M %p') if attempt.submitted_at else '—' }}</strong>
+        <strong>{{ attempt.submitted_at|local_dt if attempt.submitted_at else '—' }}</strong>
       </div>
       <div class="qm-meta-cell">
         <span>Time Taken</span>
@@ -129,13 +129,13 @@
     <p class="qm-student-feedback-body">{{ attempt.teacher_feedback }}</p>
     <div class="qm-student-feedback-meta">
       Reviewed by <strong>{{ attempt.reviewer.full_name if attempt.reviewer else attempt.quiz.creator.full_name }}</strong>
-      {% if attempt.reviewed_at %} · {{ attempt.reviewed_at.strftime('%d %b %Y, %I:%M %p') }}{% endif %}
+      {% if attempt.reviewed_at %} · {{ attempt.reviewed_at|local_dt }}{% endif %}
     </div>
     {% elif attempt.review_status and attempt.review_status != 'pending' %}
     <p class="qm-student-feedback-body">Your instructor marked this submission as <strong>{{ attempt.review_status.replace('_', ' ')|title }}</strong>.</p>
     <div class="qm-student-feedback-meta">
       Reviewed by <strong>{{ attempt.reviewer.full_name if attempt.reviewer else attempt.quiz.creator.full_name }}</strong>
-      {% if attempt.reviewed_at %} · {{ attempt.reviewed_at.strftime('%d %b %Y, %I:%M %p') }}{% endif %}
+      {% if attempt.reviewed_at %} · {{ attempt.reviewed_at|local_dt }}{% endif %}
     </div>
     {% else %}
     <p class="qm-student-feedback-empty">Your teacher has not added written feedback for this submission yet. Check back after review.</p>

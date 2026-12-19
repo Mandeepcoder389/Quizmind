@@ -488,6 +488,18 @@
   border-color: #94a3b8;
 }
 
+.workspace-body .btn.btn-danger {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.workspace-body .btn.btn-danger:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
 /* Grounded flat cards, panels & neutral icon tiles (no rainbow pastels or hover bounce) */
 .student-stat-card,
 .student-panel,

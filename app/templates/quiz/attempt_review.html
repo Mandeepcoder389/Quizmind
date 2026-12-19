@@ -64,11 +64,11 @@
     <div class="qm-meta-grid">
       <div class="qm-meta-cell">
         <span>Started At</span>
-        <strong>{{ attempt.started_at.strftime('%d %b %Y, %I:%M %p') if attempt.started_at else '—' }}</strong>
+        <strong>{{ attempt.started_at|local_dt if attempt.started_at else '—' }}</strong>
       </div>
       <div class="qm-meta-cell">
         <span>Submitted At</span>
-        <strong>{{ attempt.submitted_at.strftime('%d %b %Y, %I:%M %p') if attempt.submitted_at else '—' }}</strong>
+        <strong>{{ attempt.submitted_at|local_dt if attempt.submitted_at else '—' }}</strong>
       </div>
       <div class="qm-meta-cell">
         <span>Time Taken</span>
@@ -124,7 +124,7 @@
         {% if attempt.reviewed_at %}
         <div class="qm-feedback-meta">
           <span>Last updated</span>
-          <strong>{{ attempt.reviewed_at.strftime('%d %b %Y, %I:%M %p') }}{% if attempt.reviewer %} · {{ attempt.reviewer.full_name }}{% endif %}</strong>
+          <strong>{{ attempt.reviewed_at|local_dt }}{% if attempt.reviewer %} · {{ attempt.reviewer.full_name }}{% endif %}</strong>
         </div>
         {% endif %}
       </div>

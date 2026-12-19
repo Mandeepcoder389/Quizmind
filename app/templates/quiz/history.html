@@ -65,7 +65,7 @@
             </div>
             {% endif %}
           </td>
-          <td>{{ a.submitted_at.strftime('%d %b %Y') if a.submitted_at else '—' }}</td>
+          <td>{{ a.submitted_at|local_dt('%d %b %Y') if a.submitted_at else '—' }}</td>
           <td>
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
               <a class="text-link" href="{{ url_for('quiz.result', attempt_id=a.id) }}">View review →</a>

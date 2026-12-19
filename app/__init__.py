@@ -124,7 +124,21 @@ def create_app(config_class=Config):
         flash(setup_msg, "info")
         return redirect(url_for("dashboard.profile_edit"))
 
-    app.jinja_env.globals["asset_v"] = "20261219h"
+    app.jinja_env.globals["asset_v"] = "20261219i"
+
+    def _to_local_dt(value, fmt="%d %b %Y, %I:%M %p"):
+        if not value:
+            return "—"
+        from datetime import timedelta, timezone as _tz
+        try:
+            from zoneinfo import ZoneInfo
+            local_tz = ZoneInfo(os.getenv("APP_TIMEZONE", "Asia/Kolkata"))
+        except Exception:
+            local_tz = _tz(timedelta(hours=5, minutes=30))
+        dt = value if value.tzinfo is not None else value.replace(tzinfo=_tz.utc)
+        return dt.astimezone(local_tz).strftime(fmt)
+
+    app.jinja_env.filters["local_dt"] = _to_local_dt
 
     @app.context_processor
     def inject_session_guard():

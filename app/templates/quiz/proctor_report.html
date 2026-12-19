@@ -59,7 +59,7 @@
       </div>
       <div class="qm-meta-cell">
         <span>Submitted At</span>
-        <strong>{{ attempt.submitted_at.strftime('%d %b %Y, %I:%M %p') if attempt.submitted_at else '—' }}</strong>
+        <strong>{{ attempt.submitted_at|local_dt if attempt.submitted_at else '—' }}</strong>
       </div>
       <div class="qm-meta-cell">
         <span>Webcam Samples</span>
