@@ -95,4 +95,18 @@
       }
     });
   }
+
+  // Auto-dismiss transient success/info flash banners (e.g., "Signed in with Google.")
+  document.querySelectorAll('.flash.success, .flash.info').forEach((flashEl) => {
+    window.setTimeout(() => {
+      flashEl.classList.add('is-fading');
+      window.setTimeout(() => {
+        const wrap = flashEl.closest('.flash-wrap');
+        flashEl.remove();
+        if (wrap && !wrap.querySelector('.flash')) {
+          wrap.remove();
+        }
+      }, 420);
+    }, 3200);
+  });
 })();

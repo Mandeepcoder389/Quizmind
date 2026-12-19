@@ -412,32 +412,32 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 11px;
-  border-radius: 6px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  padding: 6px 13px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eef2ff 0%, #f5f7ff 100%);
+  border: 1px solid #c7d2fe;
   box-shadow: none;
   font-size: 12.5px;
 }
 
 .breadcrumb .crumb-root {
-  color: #64748b;
+  color: #475569;
   font-weight: 500;
 }
 
 .breadcrumb .crumb-root i {
-  color: #1d4ed8;
-  font-size: 11px;
+  color: #4f46e5;
+  font-size: 11.5px;
 }
 
 .breadcrumb .crumb-sep {
-  color: #cbd5e1;
+  color: #94a3b8;
 }
 
 .breadcrumb .crumb-current {
-  color: #0f172a;
+  color: #1d4ed8;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .user-menu-trigger {
@@ -523,10 +523,56 @@
 .recent-assessment-icon,
 .student-empty-inline > span,
 .assessment-empty-icon {
-  border-radius: 6px !important;
-  background: #f1f5f9 !important;
-  color: #334155 !important;
-  border: 1px solid #e2e8f0;
+  border-radius: 8px !important;
+  border: 0 !important;
+}
+
+.stat-violet,
+.tool-violet,
+.summary-violet,
+.workspace-body .card-icon.lavender,
+.recent-assessment-icon,
+.student-empty-inline > span,
+.assessment-empty-icon {
+  background: #eef2ff !important;
+  color: #4338ca !important;
+}
+
+.stat-mint,
+.tool-mint,
+.summary-mint,
+.workspace-body .card-icon.mint {
+  background: #e8f7f0 !important;
+  color: #16845b !important;
+}
+
+.stat-blue,
+.tool-blue,
+.summary-blue {
+  background: #ebf3ff !important;
+  color: #1d4ed8 !important;
+}
+
+.summary-peach,
+.workspace-body .card-icon.peach {
+  background: #fff3e6 !important;
+  color: #b45309 !important;
+}
+
+.workspace-body .flash {
+  max-height: 120px;
+  overflow: hidden;
+  transition: opacity 0.4s ease, max-height 0.4s ease, margin 0.4s ease, padding 0.4s ease, border-width 0.4s ease;
+}
+
+.workspace-body .flash.is-fading {
+  opacity: 0 !important;
+  max-height: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-width: 0 !important;
 }
 
 .student-stat-card {
