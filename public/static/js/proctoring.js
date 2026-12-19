@@ -164,7 +164,7 @@
     return captureCanvas.toDataURL('image/jpeg', 0.72);
   }
 
-  async function postJson(url, body) {
+  async function postJson(url, body, keepalive = false) {
     const res = await fetch(url, {
       method: 'POST',
       headers: {
@@ -172,6 +172,7 @@
         'X-CSRFToken': cfg.csrfToken,
       },
       credentials: 'same-origin',
+      keepalive,
       body: JSON.stringify(body),
     });
     const data = await res.json().catch(() => ({}));
@@ -466,11 +467,13 @@
   // Browser lock & integrity monitors while exam is active.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && examStarted && !isSubmitting) {
-      lockExamScreen(
-        'Tab Switch Blocked',
-        'Switching tabs during an active exam is prohibited. Return to the assessment and stay in fullscreen.'
-      );
-      sendBrowserEvent('tab_switch', 'Tab switch detected — stay on the assessment page.');
+      const reason = 'Assessment auto-submitted: you switched to another tab.';
+      postJson(
+        cfg.eventUrl,
+        { event_type: 'tab_switch', details: reason },
+        true
+      ).catch(() => {});
+      triggerStrictAutoSubmit(reason);
     }
   });
 
@@ -498,11 +501,13 @@
   document.addEventListener('fullscreenchange', () => {
     if (!examStarted || isSubmitting) return;
     if (!document.fullscreenElement) {
-      lockExamScreen(
-        'Fullscreen Required',
-        'You exited fullscreen mode. Fullscreen must remain active until you submit your assessment.'
-      );
-      sendBrowserEvent('fullscreen_exit', 'Exited fullscreen mode during assessment.');
+      const reason = 'Assessment auto-submitted: you exited fullscreen mode.';
+      postJson(
+        cfg.eventUrl,
+        { event_type: 'fullscreen_exit', details: reason },
+        true
+      ).catch(() => {});
+      triggerStrictAutoSubmit(reason);
     } else if (document.hasFocus()) {
       unlockExamScreen();
     }

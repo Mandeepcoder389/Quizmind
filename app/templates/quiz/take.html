@@ -42,7 +42,7 @@
       <div class="cs-gate-info">
         <div class="eyebrow">FULLSCREEN PROCTORED EXAMINATION</div>
         <h2>Verify webcam &amp; enter fullscreen</h2>
-        <p>This assessment opens in fullscreen mode without dashboard navigation. Natural eye movement while reading is fine—warnings only trigger if you turn your whole head away, switch tabs, exit fullscreen, or show a mobile phone (which auto-submits immediately; other warnings auto-submit after {{ proctor_policy.max_violations }} alerts).</p>
+        <p>This assessment opens in fullscreen mode without dashboard navigation. Natural eye movement while reading is fine—warnings only trigger if you turn your whole head away. Exiting fullscreen, switching tabs, or showing a mobile phone auto-submits your assessment immediately; other warnings auto-submit after {{ proctor_policy.max_violations }} alerts.</p>
         <ul class="cs-checklist">
           <li id="cs-check-camera">
             <span class="cs-check-icon">•</span>
@@ -270,6 +270,6 @@ document.addEventListener('DOMContentLoaded', () => {
 {% endblock %}
 {% block scripts_extra %}
 {% if proctor_policy.proctoring_enabled %}
-<script src="{{ url_for('static', filename='js/proctoring.js') }}"></script>
+<script src="{{ url_for('static', filename='js/proctoring.js', v=asset_v) }}"></script>
 {% endif %}
 {% endblock %}

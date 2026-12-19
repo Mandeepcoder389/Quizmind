@@ -1341,10 +1341,21 @@ def record_browser_event(
         db.session.commit()
         violation_logged = True
 
+    immediate_exit_violation = event_type in ("tab_switch", "fullscreen_exit")
     should_auto_submit = bool(
-        policy["strict_mode"] and session.total_violations >= policy["max_violations"]
+        immediate_exit_violation
+        or (policy["strict_mode"] and session.total_violations >= policy["max_violations"])
     )
-    remaining_warnings = max(0, policy["max_violations"] - session.total_violations)
+    auto_submit_reason = (
+        "Assessment auto-submitted: switched browser tab."
+        if event_type == "tab_switch"
+        else (
+            "Assessment auto-submitted: exited fullscreen mode."
+            if event_type == "fullscreen_exit"
+            else (default_detail if should_auto_submit else None)
+        )
+    )
+    remaining_warnings = 0 if immediate_exit_violation else max(0, policy["max_violations"] - session.total_violations)
     return {
         "logged": violation_logged,
         "event_type": event_type,
@@ -1356,6 +1367,7 @@ def record_browser_event(
         "max_violations": policy["max_violations"],
         "strict_mode": policy["strict_mode"],
         "should_auto_submit": should_auto_submit,
+        "auto_submit_reason": auto_submit_reason,
     }
 
 
